@@ -1,6 +1,18 @@
-
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
+import {
+  IndianRupee,
+  ShoppingBag,
+  Package,
+  Users,
+  TrendingUp,
+  Clock,
+  CheckCircle2,
+  RefreshCw,
+  Plus,
+  ArrowRight,
+  Inbox,
+} from "lucide-react";
 import { getAdminDashboard } from "../../services/adminService";
 
 function AdminDashboard() {
@@ -39,30 +51,30 @@ function AdminDashboard() {
     {
       title: "Total Revenue",
       value: formatCurrency(dashboardData?.totalRevenue),
-      subtitle: "Total earnings",
-      icon: "₹",
-      color: "bg-green-100 text-green-700",
+      subtitle: "Cumulative store earnings",
+      icon: IndianRupee,
+      badge: "bg-emerald-50 text-emerald-700",
     },
     {
       title: "Total Orders",
       value: dashboardData?.totalOrders ?? 0,
-      subtitle: "All orders",
-      icon: "🛒",
-      color: "bg-blue-100 text-blue-700",
+      subtitle: "All placed orders",
+      icon: ShoppingBag,
+      badge: "bg-indigo-50 text-indigo-700",
     },
     {
       title: "Total Products",
       value: dashboardData?.totalProducts ?? 0,
-      subtitle: "Products available",
-      icon: "📦",
-      color: "bg-purple-100 text-purple-700",
+      subtitle: "Catalog items",
+      icon: Package,
+      badge: "bg-zinc-100 text-zinc-800",
     },
     {
       title: "Total Customers",
       value: dashboardData?.totalCustomers ?? 0,
-      subtitle: "Registered customers",
-      icon: "👥",
-      color: "bg-orange-100 text-orange-700",
+      subtitle: "Registered accounts",
+      icon: Users,
+      badge: "bg-amber-50 text-amber-700",
     },
   ];
 
@@ -71,78 +83,80 @@ function AdminDashboard() {
       title: "Today's Sales",
       value: formatCurrency(dashboardData?.todaySales),
       description: "Revenue generated today",
-      icon: "💰",
-      color: "bg-emerald-50 text-emerald-700",
+      icon: TrendingUp,
+      badge: "bg-emerald-50 text-emerald-700",
     },
     {
       title: "Pending Orders",
       value: dashboardData?.pendingOrders ?? 0,
-      description: "Orders awaiting processing",
-      icon: "⏳",
-      color: "bg-amber-50 text-amber-700",
+      description: "Awaiting fulfillment",
+      icon: Clock,
+      badge: "bg-amber-50 text-amber-700",
     },
     {
       title: "Paid Orders",
       value: dashboardData?.paidOrders ?? 0,
-      description: "Successfully paid orders",
-      icon: "✅",
-      color: "bg-sky-50 text-sky-700",
-    }
+      description: "Payment confirmed",
+      icon: CheckCircle2,
+      badge: "bg-indigo-50 text-indigo-700",
+    },
   ];
 
   const recentOrders = dashboardData?.recentOrders || [];
   const topProducts = dashboardData?.topProducts || [];
 
   return (
-    <div className="space-y-8">
-
+    <div className="space-y-7">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">
+          <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
             Dashboard Overview
           </h1>
-
-          <p className="mt-1 text-sm text-gray-500">
-            Welcome back! Here's what's happening with your store.
+          <p className="mt-1 text-sm text-zinc-500">
+            Track revenue, recent orders, and top-performing products.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
+            type="button"
             onClick={fetchDashboard}
             disabled={loading}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 hover:text-zinc-950 disabled:opacity-50"
           >
-            {loading ? "Refreshing..." : "↻ Refresh"}
+            <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
+            {loading ? "Refreshing..." : "Refresh"}
           </button>
 
           <Link
             to="/admin/products/add"
-            className="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-5 py-3 text-sm font-medium text-white transition hover:bg-indigo-700"
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800"
           >
-            + Add Product
+            <Plus size={16} />
+            Add Product
           </Link>
         </div>
       </div>
 
       {/* Loading */}
       {loading && (
-        <div className="rounded-xl border border-gray-200 bg-white p-8 text-center">
-          <p className="font-medium text-gray-600">
-            Loading dashboard data...
+        <div className="rounded-2xl border border-zinc-200/90 bg-white p-10 text-center">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-zinc-200 border-t-indigo-600" />
+          <p className="mt-3 text-sm font-medium text-zinc-500">
+            Loading dashboard metrics...
           </p>
         </div>
       )}
 
       {/* Error */}
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-5">
-          <p className="font-medium text-red-700">{error}</p>
-
+        <div className="rounded-2xl border border-red-200 bg-red-50/80 p-5">
+          <p className="text-sm font-semibold text-red-700">{error}</p>
           <button
+            type="button"
             onClick={fetchDashboard}
-            className="mt-3 text-sm font-medium text-red-700 underline"
+            className="mt-2.5 text-xs font-semibold text-red-700 underline underline-offset-4 hover:text-red-900"
           >
             Try Again
           </button>
@@ -153,244 +167,233 @@ function AdminDashboard() {
       {!loading && !error && (
         <>
           {/* Main Statistics */}
-          <section>
-            <div className="mb-4">
-              <h2 className="text-lg font-semibold text-gray-800">
-                Store Statistics
-              </h2>
-
-              <p className="mt-1 text-sm text-gray-500">
-                Overall performance of your digital store
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-              {stats.map((stat) => (
+          <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {stats.map((stat) => {
+              const Icon = stat.icon;
+              return (
                 <div
                   key={stat.title}
-                  className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md"
+                  className="rounded-2xl border border-zinc-200/90 bg-white p-5 transition hover:border-zinc-300"
                 >
                   <div className="flex items-center justify-between">
-                    <p className="text-sm font-medium text-gray-500">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
                       {stat.title}
-                    </p>
-
-                    <div
-                      className={`flex h-11 w-11 items-center justify-center rounded-xl ${stat.color}`}
+                    </span>
+                    <span
+                      className={`flex h-9 w-9 items-center justify-center rounded-xl ${stat.badge}`}
                     >
-                      <span className="text-xl">{stat.icon}</span>
-                    </div>
+                      <Icon size={17} />
+                    </span>
                   </div>
 
-                  <h3 className="mt-4 text-2xl font-bold text-gray-800">
+                  <p className="mt-3.5 font-mono text-2xl font-bold tracking-tight text-zinc-950">
                     {stat.value}
-                  </h3>
-
-                  <p className="mt-2 text-xs text-gray-500">
-                    {stat.subtitle}
                   </p>
+                  <p className="mt-1 text-xs text-zinc-500">{stat.subtitle}</p>
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </section>
 
           {/* Sales Overview */}
           <section>
-            <h2 className="mb-4 text-lg font-semibold text-gray-800">
-              Sales Overview
+            <h2 className="mb-3.5 text-sm font-semibold uppercase tracking-wider text-zinc-500">
+              Sales &amp; Order Pulse
             </h2>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {overviewCards.map((card) => (
-                <div
-                  key={card.title}
-                  className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md"
-                >
-                  <div className="flex items-center gap-3">
-                    <div
-                      className={`flex h-11 w-11 items-center justify-center rounded-xl ${card.color}`}
-                    >
-                      <span className="text-xl">{card.icon}</span>
-                    </div>
-
-                    <div>
-                      <p className="text-sm font-medium text-gray-500">
-                        {card.title}
-                      </p>
-
-                      <h3 className="mt-1 text-xl font-bold text-gray-800">
-                        {card.value}
-                      </h3>
-                    </div>
-                  </div>
-
-                  <p className="mt-4 text-xs text-gray-500">
-                    {card.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Recent Orders */}
-          <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-            <div className="flex flex-col justify-between gap-3 border-b border-gray-200 px-5 py-4 sm:flex-row sm:items-center">
-              <div>
-                <h2 className="font-semibold text-gray-800">
-                  Recent Orders
-                </h2>
-
-                <p className="mt-1 text-sm text-gray-500">
-                  Latest customer orders
-                </p>
-              </div>
-
-              <Link
-                to="/admin/orders"
-                className="text-sm font-medium text-indigo-600 hover:text-indigo-800"
-              >
-                View All →
-              </Link>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-left">
-                <thead className="bg-gray-50 text-xs uppercase text-gray-500">
-                  <tr>
-                    <th className="whitespace-nowrap px-5 py-4">Order ID</th>
-                    <th className="whitespace-nowrap px-5 py-4">Customer</th>
-                    <th className="whitespace-nowrap px-5 py-4">Amount</th>
-                    <th className="whitespace-nowrap px-5 py-4">Payment</th>
-                    <th className="whitespace-nowrap px-5 py-4">Status</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {recentOrders.length === 0 ? (
-                    <tr>
-                      <td colSpan="5" className="px-5 py-12 text-center">
-                        <div className="text-4xl">🛒</div>
-
-                        <p className="mt-3 font-medium text-gray-600">
-                          No orders yet
-                        </p>
-
-                        <p className="mt-1 text-sm text-gray-400">
-                          Orders will appear here when customers purchase products.
-                        </p>
-                      </td>
-                    </tr>
-                  ) : (
-                    recentOrders.map((order) => (
-                      <tr
-                        key={order._id}
-                        className="border-t border-gray-100 hover:bg-gray-50"
-                      >
-                        <td className="whitespace-nowrap px-5 py-4 text-sm font-medium text-gray-700">
-                          #{order._id.slice(-6).toUpperCase()}
-                        </td>
-
-                        <td className="px-5 py-4">
-                          <p className="whitespace-nowrap text-sm font-medium text-gray-800">
-                            {order.user?.name || "Unknown Customer"}
-                          </p>
-
-                          <p className="text-xs text-gray-500">
-                            {order.user?.email || ""}
-                          </p>
-                        </td>
-
-                        <td className="whitespace-nowrap px-5 py-4 text-sm font-medium text-gray-800">
-                          {formatCurrency(order.totalAmount)}
-                        </td>
-
-                        <td className="px-5 py-4">
-                          <span
-                            className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                              order.paymentStatus === "paid"
-                                ? "bg-green-100 text-green-700"
-                                : order.paymentStatus === "failed"
-                                ? "bg-red-100 text-red-700"
-                                : "bg-amber-100 text-amber-700"
-                            }`}
-                          >
-                            {order.paymentStatus}
-                          </span>
-                        </td>
-
-                        <td className="px-5 py-4">
-                          <span
-                            className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                              order.orderStatus === "completed"
-                                ? "bg-green-100 text-green-700"
-                                : order.orderStatus === "cancelled"
-                                ? "bg-red-100 text-red-700"
-                                : "bg-blue-100 text-blue-700"
-                            }`}
-                          >
-                            {order.orderStatus}
-                          </span>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          {/* Top Selling Products */}
-          <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-            <div className="border-b border-gray-200 px-5 py-4">
-              <h2 className="font-semibold text-gray-800">
-                Top Selling Products
-              </h2>
-
-              <p className="mt-1 text-sm text-gray-500">
-                Your most popular digital products
-              </p>
-            </div>
-
-            {topProducts.length === 0 ? (
-              <div className="px-5 py-12 text-center">
-                <div className="text-4xl">📦</div>
-
-                <p className="mt-3 font-medium text-gray-600">
-                  No product sales yet
-                </p>
-
-                <p className="mt-1 text-sm text-gray-400">
-                  Best-selling products will appear here after your first sale.
-                </p>
-              </div>
-            ) : (
-              <div className="divide-y divide-gray-100">
-                {topProducts.map((product) => (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              {overviewCards.map((card) => {
+                const Icon = card.icon;
+                return (
                   <div
-                    key={product._id}
-                    className="flex items-center justify-between gap-4 px-5 py-4"
+                    key={card.title}
+                    className="flex items-center justify-between rounded-2xl border border-zinc-200/90 bg-white p-5 transition hover:border-zinc-300"
                   >
                     <div>
-                      <p className="font-medium text-gray-800">
-                        {product.name}
+                      <p className="text-xs font-medium text-zinc-500">
+                        {card.title}
                       </p>
-
-                      <p className="text-sm text-gray-500">
-                        {product.totalSold} sales
+                      <p className="mt-1.5 font-mono text-xl font-bold text-zinc-950">
+                        {card.value}
+                      </p>
+                      <p className="mt-1 text-xs text-zinc-400">
+                        {card.description}
                       </p>
                     </div>
 
-                    <p className="font-semibold text-gray-800">
-                      {formatCurrency(product.revenue)}
-                    </p>
+                    <span
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${card.badge}`}
+                    >
+                      <Icon size={18} />
+                    </span>
                   </div>
-                ))}
-              </div>
-            )}
+                );
+              })}
+            </div>
           </section>
+
+          {/* Recent Orders & Top Products Grid */}
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+            {/* Recent Orders */}
+            <section className="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white xl:col-span-8">
+              <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
+                <div>
+                  <h2 className="text-base font-bold text-zinc-950">
+                    Recent Orders
+                  </h2>
+                  <p className="text-xs text-zinc-500">
+                    Latest customer transactions
+                  </p>
+                </div>
+
+                <Link
+                  to="/admin/orders"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+                >
+                  View All
+                  <ArrowRight size={14} />
+                </Link>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead className="border-b border-zinc-100 bg-zinc-50/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                    <tr>
+                      <th className="whitespace-nowrap px-5 py-3">Order</th>
+                      <th className="whitespace-nowrap px-5 py-3">Customer</th>
+                      <th className="whitespace-nowrap px-5 py-3">Amount</th>
+                      <th className="whitespace-nowrap px-5 py-3">Payment</th>
+                      <th className="whitespace-nowrap px-5 py-3">Status</th>
+                    </tr>
+                  </thead>
+
+                  <tbody className="divide-y divide-zinc-100 text-sm">
+                    {recentOrders.length === 0 ? (
+                      <tr>
+                        <td colSpan="5" className="px-5 py-12 text-center">
+                          <Inbox
+                            size={28}
+                            className="mx-auto text-zinc-300"
+                          />
+                          <p className="mt-2.5 text-sm font-semibold text-zinc-700">
+                            No orders yet
+                          </p>
+                          <p className="mt-0.5 text-xs text-zinc-400">
+                            Orders will appear here once customers check out.
+                          </p>
+                        </td>
+                      </tr>
+                    ) : (
+                      recentOrders.map((order) => (
+                        <tr
+                          key={order._id}
+                          className="transition hover:bg-zinc-50/80"
+                        >
+                          <td className="whitespace-nowrap px-5 py-3.5 font-mono text-xs font-semibold text-zinc-900">
+                            #{order._id.slice(-6).toUpperCase()}
+                          </td>
+
+                          <td className="px-5 py-3.5">
+                            <p className="whitespace-nowrap text-xs font-semibold text-zinc-900">
+                              {order.user?.name || "Unknown Customer"}
+                            </p>
+                            <p className="text-[11px] text-zinc-500">
+                              {order.user?.email || ""}
+                            </p>
+                          </td>
+
+                          <td className="whitespace-nowrap px-5 py-3.5 font-mono text-xs font-semibold text-zinc-900">
+                            {formatCurrency(order.totalAmount)}
+                          </td>
+
+                          <td className="whitespace-nowrap px-5 py-3.5">
+                            <span
+                              className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold capitalize ${
+                                order.paymentStatus === "paid"
+                                  ? "bg-emerald-50 text-emerald-700"
+                                  : order.paymentStatus === "failed"
+                                  ? "bg-red-50 text-red-700"
+                                  : "bg-amber-50 text-amber-700"
+                              }`}
+                            >
+                              {order.paymentStatus}
+                            </span>
+                          </td>
+
+                          <td className="whitespace-nowrap px-5 py-3.5">
+                            <span
+                              className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold capitalize ${
+                                order.orderStatus === "completed"
+                                  ? "bg-emerald-50 text-emerald-700"
+                                  : order.orderStatus === "cancelled"
+                                  ? "bg-red-50 text-red-700"
+                                  : "bg-indigo-50 text-indigo-700"
+                              }`}
+                            >
+                              {order.orderStatus}
+                            </span>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            {/* Top Selling Products */}
+            <section className="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white xl:col-span-4">
+              <div className="border-b border-zinc-100 px-5 py-4">
+                <h2 className="text-base font-bold text-zinc-950">
+                  Top Products
+                </h2>
+                <p className="text-xs text-zinc-500">
+                  Best-performing items by sales
+                </p>
+              </div>
+
+              {topProducts.length === 0 ? (
+                <div className="px-5 py-12 text-center">
+                  <Package size={28} className="mx-auto text-zinc-300" />
+                  <p className="mt-2.5 text-sm font-semibold text-zinc-700">
+                    No product sales yet
+                  </p>
+                  <p className="mt-0.5 text-xs text-zinc-400">
+                    Top sellers will show up after your first sale.
+                  </p>
+                </div>
+              ) : (
+                <div className="divide-y divide-zinc-100">
+                  {topProducts.map((product, idx) => (
+                    <div
+                      key={product._id}
+                      className="flex items-center justify-between gap-3 px-5 py-3.5 transition hover:bg-zinc-50/70"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-zinc-100 font-mono text-xs font-semibold text-zinc-600">
+                          {idx + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-semibold text-zinc-900">
+                            {product.name}
+                          </p>
+                          <p className="text-[11px] text-zinc-500">
+                            {product.totalSold} sold
+                          </p>
+                        </div>
+                      </div>
+
+                      <p className="shrink-0 font-mono text-xs font-bold text-zinc-950">
+                        {formatCurrency(product.revenue)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
         </>
       )}
-
     </div>
   );
 }

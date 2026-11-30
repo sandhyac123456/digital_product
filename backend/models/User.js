@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema(
@@ -16,17 +15,25 @@ const userSchema = new mongoose.Schema(
             lowercase: true,
             trim: true
         },
-        phone: {
-    type: String,
-    trim: true,
-    default: ""
-},
 
+        phone: {
+            type: String,
+            trim: true,
+            default: ""
+        },
+
+        // Normal email-password authentication
         password: {
             type: String,
-            required: [true, "Password is required"],
             minlength: 8,
             select: false
+        },
+
+        // Google authentication
+        googleId: {
+            type: String,
+            unique: true,
+            sparse: true
         },
 
         role: {
@@ -44,21 +51,22 @@ const userSchema = new mongoose.Schema(
             type: Boolean,
             default: false
         },
+
         resetPasswordOtp: {
-    type: String,
-    select: false
-},
+            type: String,
+            select: false
+        },
 
-resetPasswordOtpExpires: {
-    type: Date,
-    select: false
-},
+        resetPasswordOtpExpires: {
+            type: Date,
+            select: false
+        },
 
-resetPasswordOtpVerified: {
-    type: Boolean,
-    default: false,
-    select: false
-}
+        resetPasswordOtpVerified: {
+            type: Boolean,
+            default: false,
+            select: false
+        }
     },
     {
         timestamps: true

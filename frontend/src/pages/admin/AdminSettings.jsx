@@ -1,5 +1,5 @@
-
 import { useEffect, useState, useRef } from "react";
+import { Loader2, Upload, Trash2 } from "lucide-react";
 import { toast } from "react-toastify";
 
 import {
@@ -32,7 +32,6 @@ const AdminSettings = () => {
 
   const logoInputRef = useRef(null);
 
-  // FETCH STORE SETTINGS
   useEffect(() => {
     fetchSettings();
   }, []);
@@ -40,7 +39,6 @@ const AdminSettings = () => {
   const fetchSettings = async () => {
     try {
       setLoading(true);
-
       const response = await getStoreSettings();
 
       if (response.success && response.settings) {
@@ -70,20 +68,16 @@ const AdminSettings = () => {
     }
   };
 
-  // HANDLE INPUT CHANGE
   const handleChange = (e) => {
     const { name, value } = e.target;
-
     setFormData((prev) => ({
       ...prev,
       [name]: value,
     }));
   };
 
-  // HANDLE SOCIAL LINKS
   const handleSocialChange = (e) => {
     const { name, value } = e.target;
-
     setFormData((prev) => ({
       ...prev,
       socialLinks: {
@@ -93,10 +87,8 @@ const AdminSettings = () => {
     }));
   };
 
-  // UPLOAD STORE LOGO
   const handleLogoUpload = async (e) => {
     const file = e.target.files?.[0];
-
     if (!file) return;
 
     const allowedTypes = [
@@ -120,7 +112,6 @@ const AdminSettings = () => {
 
     try {
       setLogoUploading(true);
-
       const response = await uploadStoreLogo(file);
 
       if (response.success && response.logo?.url) {
@@ -128,10 +119,7 @@ const AdminSettings = () => {
           ...prev,
           storeLogo: response.logo.url,
         }));
-
-        // Notify Navbar about logo update
         window.dispatchEvent(new Event("store-settings-updated"));
-
         toast.success("Store logo uploaded successfully!");
       } else {
         toast.error(response.message || "Failed to upload logo");
@@ -142,14 +130,12 @@ const AdminSettings = () => {
       );
     } finally {
       setLogoUploading(false);
-
       if (logoInputRef.current) {
         logoInputRef.current.value = "";
       }
     }
   };
 
-  // REMOVE STORE LOGO
   const handleRemoveLogo = async () => {
     try {
       const response = await updateStoreSettings({
@@ -161,26 +147,19 @@ const AdminSettings = () => {
           ...prev,
           storeLogo: "",
         }));
-
-        // Notify Navbar about logo removal
         window.dispatchEvent(new Event("store-settings-updated"));
-
         toast.success("Store logo removed successfully!");
       }
     } catch (error) {
-      toast.error(
-        error.response?.data?.message || "Failed to remove logo"
-      );
+      toast.error(error.response?.data?.message || "Failed to remove logo");
     }
   };
 
-  // UPDATE STORE SETTINGS
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     try {
       setSaving(true);
-
       const response = await updateStoreSettings(formData);
 
       if (response.success) {
@@ -197,7 +176,6 @@ const AdminSettings = () => {
           }));
         }
 
-        // Notify Navbar about settings update
         window.dispatchEvent(new Event("store-settings-updated"));
       }
     } catch (error) {
@@ -209,45 +187,42 @@ const AdminSettings = () => {
     }
   };
 
-  // LOADING UI
   if (loading) {
     return (
       <div className="flex min-h-[300px] items-center justify-center">
-        <div className="text-gray-500 animate-pulse">
+        <div className="text-xs font-medium text-zinc-500">
           Loading store settings...
         </div>
       </div>
     );
   }
 
+  const inputClass =
+    "h-11 w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-4 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600/15";
+  const labelClass =
+    "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zinc-700";
+
   return (
-    <div className="p-4 md:p-6 lg:p-8">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">
+    <div className="mx-auto max-w-5xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
           Store Settings
         </h1>
-
-        <p className="mt-1 text-sm text-gray-500">
-          Manage your store information and social media links.
+        <p className="mt-1 text-sm text-zinc-500">
+          Configure store branding, contact details, currency, and social links.
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-
         {/* GENERAL SETTINGS */}
-        <div className="rounded-xl border border-gray-200 bg-white p-5 md:p-6">
-          <h2 className="mb-5 text-lg font-semibold text-gray-800">
+        <div className="rounded-2xl border border-zinc-200/90 bg-white p-5 sm:p-6">
+          <h2 className="mb-5 text-base font-bold text-zinc-950">
             General Information
           </h2>
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-
-            {/* Store Name */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
-                Store Name
-              </label>
-
+              <label className={labelClass}>Store Name *</label>
               <input
                 type="text"
                 name="storeName"
@@ -255,17 +230,53 @@ const AdminSettings = () => {
                 onChange={handleChange}
                 placeholder="Enter store name"
                 required
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label className={labelClass}>Currency</label>
+              <select
+                name="currency"
+                value={formData.currency}
+                onChange={handleChange}
+                className={inputClass}
+              >
+                <option value="INR">INR - Indian Rupee (₹)</option>
+                <option value="USD">USD - US Dollar ($)</option>
+                <option value="EUR">EUR - Euro (€)</option>
+                <option value="GBP">GBP - British Pound (£)</option>
+              </select>
+            </div>
+
+            <div>
+              <label className={labelClass}>Contact Email</label>
+              <input
+                type="email"
+                name="contactEmail"
+                value={formData.contactEmail}
+                onChange={handleChange}
+                placeholder="support@example.com"
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label className={labelClass}>Contact Phone</label>
+              <input
+                type="tel"
+                name="contactPhone"
+                value={formData.contactPhone}
+                onChange={handleChange}
+                placeholder="+91 9876543210"
+                className={inputClass}
               />
             </div>
 
             {/* Store Logo Upload */}
-            <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
-                Store Logo
-              </label>
+            <div className="md:col-span-2">
+              <label className={labelClass}>Store Logo</label>
 
-              {/* Hidden File Input */}
               <input
                 ref={logoInputRef}
                 type="file"
@@ -275,10 +286,8 @@ const AdminSettings = () => {
               />
 
               <div className="flex flex-wrap items-center gap-4">
-
-                {/* Logo Preview */}
                 {formData.storeLogo ? (
-                  <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-xl border border-gray-200 bg-gray-50 p-2">
+                  <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 p-2">
                     <img
                       src={formData.storeLogo}
                       alt="Store Logo"
@@ -286,21 +295,25 @@ const AdminSettings = () => {
                     />
                   </div>
                 ) : (
-                  <div className="flex h-24 w-24 items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-gray-50">
-                    <span className="text-xs text-gray-400">
+                  <div className="flex h-20 w-20 items-center justify-center rounded-xl border-2 border-dashed border-zinc-200 bg-zinc-50">
+                    <span className="text-[11px] font-medium text-zinc-400">
                       No Logo
                     </span>
                   </div>
                 )}
 
-                {/* Upload Buttons */}
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => logoInputRef.current?.click()}
                     disabled={logoUploading}
-                    className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-zinc-950 px-3.5 text-xs font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
                   >
+                    {logoUploading ? (
+                      <Loader2 size={14} className="animate-spin" />
+                    ) : (
+                      <Upload size={14} />
+                    )}
                     {logoUploading
                       ? "Uploading..."
                       : formData.storeLogo
@@ -313,157 +326,86 @@ const AdminSettings = () => {
                       type="button"
                       onClick={handleRemoveLogo}
                       disabled={logoUploading}
-                      className="rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-red-600 transition hover:border-red-200 hover:bg-red-50 disabled:opacity-60"
                     >
-                      Remove Logo
+                      <Trash2 size={14} />
+                      Remove
                     </button>
                   )}
                 </div>
               </div>
 
-              <p className="mt-2 text-xs text-gray-500">
-                PNG, JPG, JPEG or WebP. Maximum size 2MB.
+              <p className="mt-2 text-xs text-zinc-400">
+                PNG, JPG, JPEG or WebP. Maximum 2MB.
               </p>
-            </div>
-
-            {/* Email */}
-            <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
-                Contact Email
-              </label>
-
-              <input
-                type="email"
-                name="contactEmail"
-                value={formData.contactEmail}
-                onChange={handleChange}
-                placeholder="support@example.com"
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-              />
-            </div>
-
-            {/* Phone */}
-            <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
-                Contact Phone
-              </label>
-
-              <input
-                type="tel"
-                name="contactPhone"
-                value={formData.contactPhone}
-                onChange={handleChange}
-                placeholder="Enter phone number"
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-              />
-            </div>
-
-            {/* Currency */}
-            <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
-                Currency
-              </label>
-
-              <select
-                name="currency"
-                value={formData.currency}
-                onChange={handleChange}
-                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-              >
-                <option value="INR">INR - Indian Rupee (₹)</option>
-                <option value="USD">USD - US Dollar ($)</option>
-                <option value="EUR">EUR - Euro (€)</option>
-                <option value="GBP">GBP - British Pound (£)</option>
-              </select>
             </div>
           </div>
 
-          {/* Description */}
           <div className="mt-5">
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              Store Description
-            </label>
-
+            <label className={labelClass}>Store Description</label>
             <textarea
               name="storeDescription"
               value={formData.storeDescription}
               onChange={handleChange}
-              rows={4}
-              placeholder="Describe your store..."
-              className="w-full resize-none rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              rows={3}
+              placeholder="Short description of your store..."
+              className="w-full resize-none rounded-xl border border-zinc-200 bg-zinc-50/60 p-4 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600/15"
             />
           </div>
         </div>
 
         {/* SOCIAL LINKS */}
-        <div className="rounded-xl border border-gray-200 bg-white p-5 md:p-6">
-          <h2 className="mb-5 text-lg font-semibold text-gray-800">
+        <div className="rounded-2xl border border-zinc-200/90 bg-white p-5 sm:p-6">
+          <h2 className="mb-5 text-base font-bold text-zinc-950">
             Social Media Links
           </h2>
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-
-            {/* Instagram */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
-                Instagram
-              </label>
-
+              <label className={labelClass}>Instagram</label>
               <input
                 type="url"
                 name="instagram"
                 value={formData.socialLinks.instagram}
                 onChange={handleSocialChange}
                 placeholder="https://instagram.com/yourstore"
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                className={inputClass}
               />
             </div>
 
-            {/* Facebook */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
-                Facebook
-              </label>
-
+              <label className={labelClass}>Facebook</label>
               <input
                 type="url"
                 name="facebook"
                 value={formData.socialLinks.facebook}
                 onChange={handleSocialChange}
                 placeholder="https://facebook.com/yourstore"
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                className={inputClass}
               />
             </div>
 
-            {/* Twitter */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
-                Twitter / X
-              </label>
-
+              <label className={labelClass}>Twitter / X</label>
               <input
                 type="url"
                 name="twitter"
                 value={formData.socialLinks.twitter}
                 onChange={handleSocialChange}
                 placeholder="https://x.com/yourstore"
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                className={inputClass}
               />
             </div>
 
-            {/* Website */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
-                Website
-              </label>
-
+              <label className={labelClass}>Website</label>
               <input
                 type="url"
                 name="website"
                 value={formData.socialLinks.website}
                 onChange={handleSocialChange}
                 placeholder="https://yourstore.com"
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                className={inputClass}
               />
             </div>
           </div>
@@ -474,12 +416,12 @@ const AdminSettings = () => {
           <button
             type="submit"
             disabled={saving || logoUploading}
-            className="rounded-lg bg-indigo-600 px-6 py-3 font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-11 items-center gap-2 rounded-xl bg-zinc-950 px-6 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
+            {saving && <Loader2 size={15} className="animate-spin" />}
             {saving ? "Saving..." : "Save Settings"}
           </button>
         </div>
-
       </form>
     </div>
   );

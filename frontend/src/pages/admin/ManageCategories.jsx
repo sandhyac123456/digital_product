@@ -1,5 +1,12 @@
-
 import { useEffect, useState } from "react";
+import {
+  Plus,
+  Folder,
+  Pencil,
+  Trash2,
+  Power,
+  Loader2,
+} from "lucide-react";
 import {
   getAllCategoriesAdmin,
   createCategory,
@@ -25,11 +32,9 @@ const ManageCategories = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  // Fetch all categories
   const fetchCategories = async () => {
     try {
       setLoading(true);
-
       const response = await getAllCategoriesAdmin();
       setCategories(response.categories || []);
     } catch (err) {
@@ -45,36 +50,30 @@ const ManageCategories = () => {
     fetchCategories();
   }, []);
 
-  // Handle input changes
   const handleChange = (e) => {
     const { name, value } = e.target;
-
     setForm((prev) => ({
       ...prev,
       [name]: value,
     }));
   };
 
-  // Open create form
   const handleAddCategory = () => {
     setForm({ ...initialForm });
     setEditingId(null);
     setShowForm(true);
   };
 
-  // Open edit form
   const handleEdit = (category) => {
     setForm({
       name: category.name || "",
       description: category.description || "",
       image: category.image || "",
     });
-
     setEditingId(category._id);
     setShowForm(true);
   };
 
-  // Create or update category
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -92,362 +91,330 @@ const ManageCategories = () => {
       setForm({ ...initialForm });
       setEditingId(null);
       setShowForm(false);
-
       await fetchCategories();
     } catch (err) {
-      toast.error(
-        err.response?.data?.message || "Something went wrong"
-      );
+      toast.error(err.response?.data?.message || "Something went wrong");
     } finally {
       setSaving(false);
     }
   };
 
-  // Activate / Deactivate category
   const handleStatusToggle = async (category) => {
     try {
-      await updateCategoryStatus(
-        category._id,
-        !category.isActive
-      );
-
+      await updateCategoryStatus(category._id, !category.isActive);
       toast.success(
         category.isActive
           ? "Category deactivated successfully!"
           : "Category activated successfully!"
       );
-
       await fetchCategories();
     } catch (err) {
       toast.error(
-        err.response?.data?.message ||
-          "Failed to update category status"
+        err.response?.data?.message || "Failed to update category status"
       );
     }
   };
 
-  // Delete category
   const handleDelete = async (category) => {
     const confirmDelete = window.confirm(
       `Are you sure you want to delete "${category.name}"?`
     );
-
     if (!confirmDelete) return;
 
     try {
       await deleteCategory(category._id);
-
       toast.success("Category deleted successfully!");
-
       await fetchCategories();
     } catch (err) {
       toast.error(
-        err.response?.data?.message ||
-          "Failed to delete category"
+        err.response?.data?.message || "Failed to delete category"
       );
     }
   };
 
-  // Cancel form
   const handleCancel = () => {
     setShowForm(false);
     setEditingId(null);
     setForm({ ...initialForm });
   };
 
-  // Category counts
-  const activeCount = categories.filter(
-    (category) => category.isActive
-  ).length;
-
+  const activeCount = categories.filter((c) => c.isActive).length;
   const inactiveCount = categories.length - activeCount;
 
+  const inputClass =
+    "h-11 w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-4 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600/15";
+  const labelClass =
+    "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zinc-700";
+
   return (
-    <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-7xl">
-
-        {/* Header */}
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
-              Manage Categories
-            </h1>
-
-            <p className="mt-1 text-sm text-gray-500">
-              Create, update and manage your product categories.
-            </p>
-          </div>
-
-          <button
-            onClick={handleAddCategory}
-            className="rounded-lg bg-indigo-600 px-5 py-3 font-medium text-white transition hover:bg-indigo-700"
-          >
-            + Add Category
-          </button>
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
+            Manage Categories
+          </h1>
+          <p className="mt-1 text-sm text-zinc-500">
+            Organize products into clean storefront categories.
+          </p>
         </div>
 
-        {/* Statistics */}
-        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border bg-white p-5 shadow-sm">
-            <p className="text-sm text-gray-500">Total Categories</p>
-            <h2 className="mt-2 text-2xl font-bold text-gray-900">
-              {categories.length}
-            </h2>
-          </div>
+        <button
+          type="button"
+          onClick={handleAddCategory}
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800"
+        >
+          <Plus size={16} />
+          Add Category
+        </button>
+      </div>
 
-          <div className="rounded-xl border bg-white p-5 shadow-sm">
-            <p className="text-sm text-gray-500">Active Categories</p>
-            <h2 className="mt-2 text-2xl font-bold text-green-600">
-              {activeCount}
-            </h2>
-          </div>
-
-          <div className="rounded-xl border bg-white p-5 shadow-sm">
-            <p className="text-sm text-gray-500">Inactive Categories</p>
-            <h2 className="mt-2 text-2xl font-bold text-orange-500">
-              {inactiveCount}
-            </h2>
-          </div>
+      {/* Statistics */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="rounded-2xl border border-zinc-200/90 bg-white p-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            Total Categories
+          </p>
+          <p className="mt-2 font-mono text-2xl font-bold text-zinc-950">
+            {categories.length}
+          </p>
         </div>
 
-        {/* Category Form */}
-        {showForm && (
-          <div className="mb-6 rounded-xl border bg-white p-5 shadow-sm sm:p-7">
-            <h2 className="mb-5 text-xl font-semibold text-gray-900">
-              {editingId ? "Edit Category" : "Create New Category"}
-            </h2>
+        <div className="rounded-2xl border border-zinc-200/90 bg-white p-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            Active
+          </p>
+          <p className="mt-2 font-mono text-2xl font-bold text-emerald-600">
+            {activeCount}
+          </p>
+        </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Name */}
+        <div className="rounded-2xl border border-zinc-200/90 bg-white p-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            Inactive
+          </p>
+          <p className="mt-2 font-mono text-2xl font-bold text-amber-600">
+            {inactiveCount}
+          </p>
+        </div>
+      </div>
+
+      {/* Category Form */}
+      {showForm && (
+        <div className="rounded-2xl border border-zinc-200/90 bg-white p-5 sm:p-6">
+          <h2 className="mb-4 text-base font-bold text-zinc-950">
+            {editingId ? "Edit Category" : "Create New Category"}
+          </h2>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
-                  Category Name *
-                </label>
-
+                <label className={labelClass}>Category Name *</label>
                 <input
                   type="text"
                   name="name"
                   value={form.name}
                   onChange={handleChange}
-                  placeholder="Enter category name"
+                  placeholder="e.g., Templates"
                   required
-                  className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                  className={inputClass}
                 />
               </div>
 
-              {/* Description */}
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
-                  Description
-                </label>
-
-                <textarea
-                  name="description"
-                  value={form.description}
-                  onChange={handleChange}
-                  placeholder="Enter category description"
-                  rows={3}
-                  className="w-full resize-none rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                />
-              </div>
-
-              {/* Image URL */}
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
-                  Category Image URL
-                </label>
-
+                <label className={labelClass}>Image URL</label>
                 <input
                   type="url"
                   name="image"
                   value={form.image}
                   onChange={handleChange}
-                  placeholder="https://example.com/image.jpg"
-                  className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                  placeholder="https://example.com/category.jpg"
+                  className={inputClass}
                 />
               </div>
-
-              {/* Image Preview */}
-              {form.image && (
-                <div>
-                  <p className="mb-2 text-sm text-gray-600">
-                    Image Preview
-                  </p>
-
-                  <img
-                    src={form.image}
-                    alt="Category preview"
-                    className="h-32 w-32 rounded-lg border object-cover"
-                    onError={(e) => {
-                      e.target.style.display = "none";
-                    }}
-                  />
-                </div>
-              )}
-
-              {/* Buttons */}
-              <div className="flex flex-wrap gap-3 pt-2">
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="rounded-lg bg-indigo-600 px-5 py-3 font-medium text-white transition hover:bg-indigo-700 disabled:opacity-60"
-                >
-                  {saving
-                    ? "Saving..."
-                    : editingId
-                    ? "Update Category"
-                    : "Create Category"}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleCancel}
-                  className="rounded-lg border border-gray-300 bg-white px-5 py-3 font-medium text-gray-700 hover:bg-gray-100"
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          </div>
-        )}
-
-        {/* Categories Table */}
-        <div className="overflow-hidden rounded-xl border bg-white shadow-sm">
-          <div className="border-b p-5">
-            <h2 className="text-lg font-semibold text-gray-900">
-              All Categories
-            </h2>
-          </div>
-
-          {loading ? (
-            <div className="p-10 text-center text-gray-500">
-              Loading categories...
             </div>
-          ) : categories.length === 0 ? (
-            <div className="p-10 text-center">
-              <p className="text-gray-500">
-                No categories found.
-              </p>
+
+            <div>
+              <label className={labelClass}>Description</label>
+              <textarea
+                name="description"
+                value={form.description}
+                onChange={handleChange}
+                placeholder="Short description for this category"
+                rows={3}
+                className="w-full resize-none rounded-xl border border-zinc-200 bg-zinc-50/60 p-4 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600/15"
+              />
+            </div>
+
+            {form.image && (
+              <div>
+                <p className="mb-1.5 text-xs font-medium text-zinc-500">
+                  Preview
+                </p>
+                <img
+                  src={form.image}
+                  alt="Category preview"
+                  className="h-24 w-24 rounded-xl border border-zinc-200 object-cover"
+                  onError={(e) => {
+                    e.target.style.display = "none";
+                  }}
+                />
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-2.5 pt-1">
+              <button
+                type="submit"
+                disabled={saving}
+                className="inline-flex h-10 items-center gap-2 rounded-xl bg-zinc-950 px-5 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60"
+              >
+                {saving && <Loader2 size={15} className="animate-spin" />}
+                {saving
+                  ? "Saving..."
+                  : editingId
+                  ? "Update Category"
+                  : "Create Category"}
+              </button>
 
               <button
-                onClick={handleAddCategory}
-                className="mt-4 font-medium text-indigo-600 hover:underline"
+                type="button"
+                onClick={handleCancel}
+                className="h-10 rounded-xl border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50"
               >
-                Create your first category
+                Cancel
               </button>
             </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[700px]">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-5 py-4 text-left text-sm font-semibold text-gray-600">
-                      Category
-                    </th>
+          </form>
+        </div>
+      )}
 
-                    <th className="px-5 py-4 text-left text-sm font-semibold text-gray-600">
-                      Description
-                    </th>
+      {/* Categories Table */}
+      <div className="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white">
+        <div className="border-b border-zinc-100 px-5 py-4">
+          <h2 className="text-base font-bold text-zinc-950">All Categories</h2>
+        </div>
 
-                    <th className="px-5 py-4 text-left text-sm font-semibold text-gray-600">
-                      Status
-                    </th>
+        {loading ? (
+          <div className="p-12 text-center">
+            <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-zinc-200 border-t-indigo-600" />
+            <p className="mt-2.5 text-xs font-medium text-zinc-500">
+              Loading categories...
+            </p>
+          </div>
+        ) : categories.length === 0 ? (
+          <div className="p-12 text-center">
+            <Folder size={28} className="mx-auto text-zinc-300" />
+            <p className="mt-2.5 text-sm font-semibold text-zinc-700">
+              No categories found
+            </p>
+            <button
+              type="button"
+              onClick={handleAddCategory}
+              className="mt-3 text-xs font-semibold text-indigo-600 hover:underline"
+            >
+              Create your first category
+            </button>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[680px] text-left">
+              <thead className="border-b border-zinc-100 bg-zinc-50/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                <tr>
+                  <th className="px-5 py-3.5">Category</th>
+                  <th className="px-5 py-3.5">Description</th>
+                  <th className="px-5 py-3.5">Status</th>
+                  <th className="px-5 py-3.5 text-right">Actions</th>
+                </tr>
+              </thead>
 
-                    <th className="px-5 py-4 text-left text-sm font-semibold text-gray-600">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-
-                <tbody className="divide-y divide-gray-100">
-                  {categories.map((category) => (
-                    <tr
-                      key={category._id}
-                      className="transition hover:bg-gray-50"
-                    >
-                      {/* Category */}
-                      <td className="px-5 py-4">
-                        <div className="flex items-center gap-3">
-                          {category.image ? (
-                            <img
-                              src={category.image}
-                              alt={category.name}
-                              className="h-12 w-12 rounded-lg border object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-indigo-50 text-xl">
-                              📁
-                            </div>
-                          )}
-
-                          <div>
-                            <p className="font-medium text-gray-900">
-                              {category.name}
-                            </p>
-
-                            <p className="text-xs text-gray-400">
-                              {category.slug}
-                            </p>
+              <tbody className="divide-y divide-zinc-100 text-sm">
+                {categories.map((category) => (
+                  <tr
+                    key={category._id}
+                    className="transition hover:bg-zinc-50/80"
+                  >
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center gap-3">
+                        {category.image ? (
+                          <img
+                            src={category.image}
+                            alt={category.name}
+                            className="h-10 w-10 shrink-0 rounded-xl border border-zinc-200 object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-500">
+                            <Folder size={17} />
                           </div>
+                        )}
+                        <div className="min-w-0">
+                          <p className="font-semibold text-zinc-900">
+                            {category.name}
+                          </p>
+                          <p className="font-mono text-[11px] text-zinc-400">
+                            {category.slug}
+                          </p>
                         </div>
-                      </td>
+                      </div>
+                    </td>
 
-                      {/* Description */}
-                      <td className="max-w-xs px-5 py-4">
-                        <p className="line-clamp-2 text-sm text-gray-600">
-                          {category.description || "No description"}
-                        </p>
-                      </td>
+                    <td className="max-w-xs px-5 py-3.5">
+                      <p className="line-clamp-2 text-xs text-zinc-600">
+                        {category.description || "No description"}
+                      </p>
+                    </td>
 
-                      {/* Status */}
-                      <td className="px-5 py-4">
-                        <span
-                          className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${
+                    <td className="px-5 py-3.5">
+                      <span
+                        className={`inline-flex rounded-md px-2.5 py-1 text-xs font-semibold ${
+                          category.isActive
+                            ? "bg-emerald-50 text-emerald-700"
+                            : "bg-zinc-100 text-zinc-600"
+                        }`}
+                      >
+                        {category.isActive ? "Active" : "Inactive"}
+                      </span>
+                    </td>
+
+                    <td className="px-5 py-3.5 text-right">
+                      <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleEdit(category)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-700 transition hover:border-indigo-200 hover:bg-indigo-50/70 hover:text-indigo-700"
+                        >
+                          <Pencil size={13} />
+                          Edit
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleStatusToggle(category)}
+                          className={`inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-semibold transition ${
                             category.isActive
-                              ? "bg-green-100 text-green-700"
-                              : "bg-gray-100 text-gray-600"
+                              ? "text-amber-700 hover:border-amber-200 hover:bg-amber-50"
+                              : "text-emerald-700 hover:border-emerald-200 hover:bg-emerald-50"
                           }`}
                         >
-                          {category.isActive ? "Active" : "Inactive"}
-                        </span>
-                      </td>
+                          <Power size={13} />
+                          {category.isActive ? "Disable" : "Enable"}
+                        </button>
 
-                      {/* Actions */}
-                      <td className="px-5 py-4">
-                        <div className="flex flex-wrap gap-2">
-                          <button
-                            onClick={() => handleEdit(category)}
-                            className="rounded-md bg-blue-50 px-3 py-2 text-sm font-medium text-blue-600 hover:bg-blue-100"
-                          >
-                            Edit
-                          </button>
-
-                          <button
-                            onClick={() => handleStatusToggle(category)}
-                            className={`rounded-md px-3 py-2 text-sm font-medium ${
-                              category.isActive
-                                ? "bg-orange-50 text-orange-600 hover:bg-orange-100"
-                                : "bg-green-50 text-green-600 hover:bg-green-100"
-                            }`}
-                          >
-                            {category.isActive ? "Deactivate" : "Activate"}
-                          </button>
-
-                          <button
-                            onClick={() => handleDelete(category)}
-                            className="rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-100"
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(category)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                        >
+                          <Trash2 size={13} />
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );
