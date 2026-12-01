@@ -25,6 +25,8 @@ const logoRoutes = require("./routes/logoRoutes");
 const emailRoutes = require("./routes/emailRoutes");
 const downloadRoutes = require("./routes/downloadRoutes");
 const googleAuthRoutes = require("./routes/googleAuthRoutes");
+const storeRoutes = require("./routes/storeRoutes");
+const sellerProductRoutes = require("./routes/sellerProductRoutes");
 
 // ==========================================
 // MIDDLEWARE
@@ -64,6 +66,10 @@ app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/auth/google", googleAuthRoutes);
 
 app.use("/api/v1/admin", adminRoutes);
+app.use("/api/v1/stores", storeRoutes);
+
+//seller
+app.use("/api/v1/seller/products", sellerProductRoutes);
 
 // Categories (Public + Admin)
 app.use("/api/v1/categories", categoryRoutes);

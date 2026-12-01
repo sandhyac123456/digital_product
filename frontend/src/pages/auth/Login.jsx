@@ -52,13 +52,9 @@ const Login = () => {
   };
 
   const completeAuthRedirect = (user) => {
-    setUser(user);
-
-    const defaultRedirect = user.role === "admin" ? "/admin/dashboard" : "/";
-    const destination = location.state?.from?.pathname || defaultRedirect;
-
-    navigate(destination, { replace: true });
-  };
+  setUser(user);
+  navigate("/", { replace: true });
+};
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -67,7 +63,12 @@ const Login = () => {
     try {
       setLoading(true);
 
-      const response = await api.post("/auth/login", formData);
+     const payload = {
+  email: formData.email.trim().toLowerCase(),
+  password: formData.password,
+};
+
+const response = await api.post("/auth/login", payload);
 
       toast.success("Login successful!");
       completeAuthRedirect(response.data.user);

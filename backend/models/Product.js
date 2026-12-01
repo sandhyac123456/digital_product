@@ -35,6 +35,18 @@ const productSchema = new mongoose.Schema(
             required: true
         },
 
+                store: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Store",
+            default: null
+        },
+
+        seller: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            default: null
+        },
+
         images: [
             {
                 url: {
@@ -94,6 +106,10 @@ const productSchema = new mongoose.Schema(
         timestamps: true
     }
 );
+
+productSchema.index({ store: 1, createdAt: -1 });
+productSchema.index({ seller: 1, createdAt: -1 });
+productSchema.index({ store: 1, status: 1, isActive: 1 });
 
 const Product = mongoose.model("Product", productSchema);
 

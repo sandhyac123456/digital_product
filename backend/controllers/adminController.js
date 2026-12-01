@@ -41,6 +41,10 @@ const getAdminDashboard = asyncHandler(async (req, res) => {
         role: "customer"
     });
 
+const totalSellers = await User.countDocuments({
+    role: "seller"
+});
+
     // 5. Today's Sales
     const todaySalesResult = await Order.aggregate([
         {
@@ -131,6 +135,7 @@ const getAdminDashboard = asyncHandler(async (req, res) => {
             totalOrders,
             totalProducts,
             totalCustomers,
+            totalSellers,
             todaySales,
             pendingOrders,
             paidOrders,

@@ -16,6 +16,19 @@ const downloadProduct = asyncHandler(async (req, res) => {
         });
     }
 
+
+    // 2. Validate MongoDB IDs
+    if (
+        !/^[0-9a-fA-F]{24}$/.test(productId) ||
+        !/^[0-9a-fA-F]{24}$/.test(orderId)
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid product ID or order ID",
+        });
+    }
+  
+
     // 2. Verify order belongs to logged-in user
     const order = await Order.findOne({
         _id: orderId,

@@ -36,11 +36,11 @@ const userSchema = new mongoose.Schema(
             sparse: true
         },
 
-        role: {
-            type: String,
-            enum: ["customer", "admin"],
-            default: "customer"
-        },
+       role: {
+    type: String,
+    enum: ["customer", "seller", "admin"],
+    default: "seller"
+},
 
         isActive: {
             type: Boolean,

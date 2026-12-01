@@ -6,6 +6,9 @@ const Download = require("../models/Download");
 const asyncHandler = require("../utils/asyncHandler");
 const uploadImage = require("../utils/uploadImage");
 const supabase = require("../config/supabase");
+const Store = require("../models/Store");
+ const crypto = require("crypto");
+const path = require("path");
 
 const generateSlug = (name) => {
     return name
@@ -153,8 +156,1106 @@ const normalizedDigitalFiles = Array.isArray(digitalFiles)
         product: populatedProduct
     });
 });
-// 2. GET ALL PRODUCTS
 
+// ================= SELLER CREATE PRODUCT =================
+
+const createSellerProduct = asyncHandler(async (req, res) => {
+    const {
+        name,
+        description,
+        price,
+        category,
+        images,
+        maxDownloads,
+        status
+    } = req.body;
+
+    // 1. Basic validation
+    if (
+        !name ||
+        typeof name !== "string" ||
+        !name.trim() ||
+        !description ||
+        typeof description !== "string" ||
+        !description.trim() ||
+        price === undefined ||
+        !category
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "Name, description, price and category are required"
+        });
+    }
+
+    // 2. Validate price
+    if (
+        typeof price !== "number" ||
+        !Number.isFinite(price) ||
+        price < 0
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "Price must be a valid non-negative number"
+        });
+    }
+
+    // 3. Validate category ID
+    if (!isValidId(category)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid category ID"
+        });
+    }
+
+    // 4. Find seller's store
+    const store = await Store.findOne({
+        owner: req.user._id
+    });
+
+    if (!store) {
+        return res.status(404).json({
+            success: false,
+            message: "You don't have a store"
+        });
+    }
+
+    // 5. Store approval check
+    if (store.status !== "active" || !store.isActive) {
+        return res.status(403).json({
+            success: false,
+            message: "Your store is not active. Product creation is not allowed."
+        });
+    }
+
+    // 6. Category check
+    const existingCategory = await Category.findById(category);
+
+    if (!existingCategory) {
+        return res.status(404).json({
+            success: false,
+            message: "Category not found"
+        });
+    }
+
+    if (!existingCategory.isActive) {
+        return res.status(400).json({
+            success: false,
+            message: "Cannot add product to an inactive category"
+        });
+    }
+
+    // 7. Generate slug
+    const slug = generateSlug(name);
+
+    if (!slug) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid product name"
+        });
+    }
+
+    // 8. Duplicate slug check
+    const existingProduct = await Product.findOne({ slug });
+
+    if (existingProduct) {
+        return res.status(409).json({
+            success: false,
+            message: "A product with this name already exists"
+        });
+    }
+
+    // 9. Product status validation
+    const productStatus = status || "draft";
+
+    if (!["draft", "published"].includes(productStatus)) {
+        return res.status(400).json({
+            success: false,
+            message: "Status must be draft or published"
+        });
+    }
+
+    // 10. Download limit validation
+    const downloadLimit =
+        maxDownloads === undefined ? 5 : Number(maxDownloads);
+
+    if (
+        !Number.isInteger(downloadLimit) ||
+        downloadLimit < 1
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "Maximum downloads must be a positive integer"
+        });
+    }
+
+    // 11. Normalize digital files
+    const normalizedDigitalFiles = Array.isArray(digitalFiles)
+        ? digitalFiles.map((file) => ({
+            storageKey: file.storageKey || file.path,
+            originalName: file.originalName || file.fileName,
+            mimeType: file.mimeType,
+            size: file.size || 0
+        }))
+        : [];
+
+    // 12. Published product must have digital files
+    if (
+        productStatus === "published" &&
+        normalizedDigitalFiles.length === 0
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "Upload product files before publishing"
+        });
+    }
+
+    // 13. Create seller product
+    const product = await Product.create({
+        name: name.trim(),
+        slug,
+        description: description.trim(),
+        price,
+        category,
+
+        images: Array.isArray(images) ? images : [],
+        digitalFiles: [],
+
+        maxDownloads: downloadLimit,
+        status: productStatus,
+        isActive: true,
+
+        // Assigned by backend – never trust client
+        seller: req.user._id,
+        store: store._id
+    });
+
+    // 14. Populate response
+    const populatedProduct = await Product.findById(product._id)
+        .populate("category", "name slug")
+        .populate("store", "storeName slug")
+        .populate("seller", "name email");
+
+    res.status(201).json({
+        success: true,
+        message: "Seller product created successfully",
+        product: populatedProduct
+    });
+});
+
+// ================= SELLER GET MY PRODUCTS =================
+
+const getMySellerProducts = asyncHandler(async (req, res) => {
+
+    // 1. Pagination
+    const page = Math.max(1, Number(req.query.page) || 1);
+
+    const limit = Math.min(
+        50,
+        Math.max(1, Number(req.query.limit) || 10)
+    );
+
+    const skip = (page - 1) * limit;
+
+    // 2. Query Parameters
+    const { status, search, category, sort } = req.query;
+
+    // 3. Validate Status
+    if (status && !["draft", "published"].includes(status)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid product status"
+        });
+    }
+
+    // 4. Validate Sort
+    const allowedSortOptions = [
+        "newest",
+        "oldest",
+        "price_asc",
+        "price_desc"
+    ];
+
+    if (sort && !allowedSortOptions.includes(sort)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid sort option",
+            allowedSortOptions
+        });
+    }
+
+    // 5. Build Filter
+    const filter = {
+        seller: req.user._id,
+        isActive: true
+    };
+
+    // Status Filter
+    if (status) {
+        filter.status = status;
+    }
+
+    // Search Filter
+    if (search && search.trim()) {
+        filter.name = {
+            $regex: search.trim(),
+            $options: "i"
+        };
+    }
+
+    // Category Filter
+if (category) {
+    if (!isValidId(category)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid category ID"
+        });
+    }
+
+    filter.category = category;
+}
+
+    // 6. Sorting
+    let sortOption = { createdAt: -1 };
+
+    switch (sort) {
+        case "newest":
+            sortOption = { createdAt: -1 };
+            break;
+
+        case "oldest":
+            sortOption = { createdAt: 1 };
+            break;
+
+        case "price_asc":
+            sortOption = { price: 1 };
+            break;
+
+        case "price_desc":
+            sortOption = { price: -1 };
+            break;
+
+        default:
+            sortOption = { createdAt: -1 };
+    }
+
+    // 7. Total Products Count
+    const totalProducts = await Product.countDocuments(filter);
+
+    // 8. Fetch Seller Products
+    const products = await Product.find(filter)
+        .populate("category", "name slug")
+        .populate("store", "storeName slug")
+        .sort(sortOption)
+        .skip(skip)
+        .limit(limit);
+
+    // 9. Pagination Calculation
+    const totalPages = Math.ceil(totalProducts / limit);
+
+    // 10. Response
+    res.status(200).json({
+        success: true,
+        message: "Seller products fetched successfully",
+
+        filters: {
+            search: search || null,
+            category: category || null,
+            status: status || null,
+            sort: sort || "newest"
+        },
+
+        pagination: {
+            currentPage: page,
+            limit,
+            totalProducts,
+            totalPages,
+            hasNextPage: page < totalPages,
+            hasPrevPage: page > 1
+        },
+
+        products
+    });
+});
+
+// ================= SELLER UPDATE PRODUCT =================
+
+const updateSellerProduct = asyncHandler(async (req, res) => {
+
+    const { id } = req.params;
+
+    // 1. Validate Product ID
+    if (!isValidId(id)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid product ID"
+        });
+    }
+
+    // 2. Find product belonging to logged-in seller
+    const product = await Product.findOne({
+        _id: id,
+        seller: req.user._id
+    });
+
+    if (!product) {
+        return res.status(404).json({
+            success: false,
+            message: "Product not found or you are not authorized to update it"
+        });
+    }
+
+    // 3. Extract fields
+    const {
+        name,
+        description,
+        price,
+        category,
+        maxDownloads,
+        status
+    } = req.body;
+
+    // 4. Name validation
+    if (name !== undefined) {
+        if (
+            typeof name !== "string" ||
+            !name.trim()
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Product name cannot be empty"
+            });
+        }
+
+        product.name = name.trim();
+
+        // Generate new slug if name changes
+        const newSlug = generateSlug(name);
+
+        if (!newSlug) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid product name"
+            });
+        }
+
+        // Check duplicate slug
+        const existingSlug = await Product.findOne({
+            slug: newSlug,
+            _id: { $ne: product._id }
+        });
+
+        if (existingSlug) {
+            return res.status(409).json({
+                success: false,
+                message: "A product with this name already exists"
+            });
+        }
+
+        product.slug = newSlug;
+    }
+
+    // 5. Description validation
+    if (description !== undefined) {
+        if (
+            typeof description !== "string" ||
+            !description.trim()
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Description cannot be empty"
+            });
+        }
+
+        product.description = description.trim();
+    }
+
+    // 6. Price validation
+    if (price !== undefined) {
+        if (
+            typeof price !== "number" ||
+            !Number.isFinite(price) ||
+            price < 0
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Price must be a valid non-negative number"
+            });
+        }
+
+        product.price = price;
+    }
+
+    // 7. Category validation
+    if (category !== undefined) {
+        if (!isValidId(category)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid category ID"
+            });
+        }
+
+        const existingCategory = await Category.findById(category);
+
+        if (!existingCategory) {
+            return res.status(404).json({
+                success: false,
+                message: "Category not found"
+            });
+        }
+
+        if (!existingCategory.isActive) {
+            return res.status(400).json({
+                success: false,
+                message: "Cannot use an inactive category"
+            });
+        }
+
+        product.category = category;
+    }
+
+    // 8. Download limit validation
+    if (maxDownloads !== undefined) {
+        const downloadLimit = Number(maxDownloads);
+
+        if (
+            !Number.isInteger(downloadLimit) ||
+            downloadLimit < 1
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Maximum downloads must be a positive integer"
+            });
+        }
+
+        product.maxDownloads = downloadLimit;
+    }
+
+    // 9. Status validation
+if (status !== undefined) {
+
+    if (!["draft", "published"].includes(status)) {
+        return res.status(400).json({
+            success: false,
+            message: "Status must be draft or published"
+        });
+    }
+
+    product.status = status;
+}
+
+// 10. Validate published product requirements
+if (product.status === "published") {
+
+    // Digital files required
+    if (!product.digitalFiles || product.digitalFiles.length === 0) {
+        return res.status(400).json({
+            success: false,
+            message: "Upload product files before publishing"
+        });
+    }
+
+    // Store must be active
+    const store = await Store.findOne({
+        _id: product.store,
+        owner: req.user._id,
+        status: "active",
+        isActive: true
+    });
+
+    if (!store) {
+        return res.status(400).json({
+            success: false,
+            message: "Your store is not active"
+        });
+    }
+
+    // Category must be active
+    const category = await Category.findOne({
+        _id: product.category,
+        isActive: true
+    });
+
+    if (!category) {
+        return res.status(400).json({
+            success: false,
+            message: "Product category is inactive"
+        });
+    }
+}
+
+    // 10. Save changes
+    await product.save();
+
+    // 11. Populate response
+    const updatedProduct = await Product.findById(product._id)
+        .populate("category", "name slug")
+        .populate("store", "storeName slug")
+        .populate("seller", "name email");
+
+    // 12. Response
+    res.status(200).json({
+        success: true,
+        message: "Seller product updated successfully",
+        product: updatedProduct
+    });
+});
+
+// ================= SELLER DELETE PRODUCT =================
+
+const deleteSellerProduct = asyncHandler(async (req, res) => {
+
+    const { id } = req.params;
+
+    // 1. Validate Product ID
+    if (!isValidId(id)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid product ID"
+        });
+    }
+
+    // 2. Find product belonging to logged-in seller
+    const product = await Product.findOne({
+        _id: id,
+        seller: req.user._id
+    });
+
+    if (!product) {
+        return res.status(404).json({
+            success: false,
+            message: "Product not found or you are not authorized to delete it"
+        });
+    }
+
+    // 3. Soft delete
+    product.isActive = false;
+
+    await product.save();
+
+    // 4. Response
+    res.status(200).json({
+        success: true,
+        message: "Product removed from your store successfully"
+    });
+});
+
+const updateSellerProductStatus = asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const { status } = req.body;
+
+    // 1. Validate Product ID
+    if (!isValidId(id)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid product ID"
+        });
+    }
+
+    // 2. Validate status
+    if (!["draft", "published"].includes(status)) {
+        return res.status(400).json({
+            success: false,
+            message: "Status must be draft or published"
+        });
+    }
+
+    // 3. Find seller's own product
+    const product = await Product.findOne({
+        _id: id,
+        seller: req.user._id
+    });
+
+    if (!product) {
+        return res.status(404).json({
+            success: false,
+            message: "Product not found"
+        });
+    }
+
+    // 4. Check if product is active
+    if (!product.isActive) {
+        return res.status(400).json({
+            success: false,
+            message: "Inactive product cannot be published"
+        });
+    }
+
+    // 5. If publishing, validate required fields
+    if (status === "published") {
+
+        // Digital files required
+        if (!product.digitalFiles || product.digitalFiles.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Upload digital files before publishing the product"
+            });
+        }
+
+        // Check active store
+        const store = await Store.findOne({
+            _id: product.store,
+            owner: req.user._id,
+            status: "active",
+            isActive: true
+        });
+
+        if (!store) {
+            return res.status(400).json({
+                success: false,
+                message: "Your store is not active"
+            });
+        }
+
+        // Check active category
+        const category = await Category.findOne({
+            _id: product.category,
+            isActive: true
+        });
+
+        if (!category) {
+            return res.status(400).json({
+                success: false,
+                message: "Product category is inactive"
+            });
+        }
+    }
+
+    // 6. Update status
+    product.status = status;
+    await product.save();
+
+    // 7. Populate response
+    await product.populate([
+        { path: "category", select: "name slug" },
+        { path: "store", select: "storeName slug" }
+    ]);
+
+    res.status(200).json({
+        success: true,
+        message: `Product status updated to ${status}`,
+        product
+    });
+});
+
+// ================= SELLER UPLOAD DIGITAL FILE =================
+
+const uploadSellerDigitalFile = asyncHandler(async (req, res) => {
+
+    const { id } = req.params;
+
+    // 1. Validate Product ID
+    if (!isValidId(id)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid product ID"
+        });
+    }
+
+    // 2. Check file
+    if (!req.file) {
+        return res.status(400).json({
+            success: false,
+            message: "Please upload a file"
+        });
+    }
+
+    // 3. Find product owned by seller
+    const product = await Product.findOne({
+        _id: id,
+        seller: req.user._id
+    });
+
+    if (!product) {
+        return res.status(404).json({
+            success: false,
+            message: "Product not found"
+        });
+    }
+
+    // 4. Check product active
+    if (!product.isActive) {
+        return res.status(400).json({
+            success: false,
+            message: "Inactive product cannot accept files"
+        });
+    }
+
+    //  5. logic will upload file to Supabase
+const bucketName = "digital-product-files";
+
+const fileExtension = path.extname(req.file.originalname);
+
+const storageKey = `${req.user._id}/${product._id}/${crypto.randomUUID()}${fileExtension}`;
+
+const { data, error } = await supabase.storage
+    .from(bucketName)
+    .upload(storageKey, req.file.buffer, {
+        contentType: req.file.mimetype,
+        upsert: false
+    });
+
+if (error) {
+    return res.status(500).json({
+        success: false,
+        message: "Failed to upload file to storage",
+        error: error.message
+    });
+}
+// 6. 
+product.digitalFiles.push({
+    storageKey: data.path,
+    originalName: req.file.originalname,
+    mimeType: req.file.mimetype,
+    size: req.file.size
+});
+
+await product.save();
+
+return res.status(200).json({
+    success: true,
+    message: "Digital file uploaded successfully",
+    file: {
+        originalName: req.file.originalname,
+        mimeType: req.file.mimetype,
+        size: req.file.size,
+        storageKey: data.path
+    }
+});
+
+});
+
+// ================= REMOVE SELLER DIGITAL FILE =================
+
+const removeSellerDigitalFile = asyncHandler(async (req, res) =>    {
+    const { id, fileId } = req.params;
+
+    // 1. Validate Product ID
+    if (!isValidId(id)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid product ID"
+        });
+    }
+
+    // 2. Validate File ID
+    if (!isValidId(fileId)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid file ID"
+        });
+    }
+
+    // 3. Find product owned by seller
+    const product = await Product.findOne({
+        _id: id,
+        seller: req.user._id
+    });
+
+    if (!product) {
+        return res.status(404).json({
+            success: false,
+            message: "Product not found"
+        });
+    }
+
+    // 4. Find digital file inside product
+    const digitalFile = product.digitalFiles.id(fileId);
+
+    if (!digitalFile) {
+        return res.status(404).json({
+            success: false,
+            message: "Digital file not found"
+        });
+    }
+
+   // 5. Delete actual file from Supabase Storage
+const { error: storageError } = await supabase.storage
+    .from("digital-product-files")
+    .remove([digitalFile.storageKey]);
+
+if (storageError) {
+    return res.status(500).json({
+        success: false,
+        message: "Failed to delete file from storage",
+        error: storageError.message
+    });
+}
+
+// 6. Remove file metadata from MongoDB
+product.digitalFiles.pull(fileId);
+
+await product.save();
+
+return res.status(200).json({
+    success: true,
+    message: "Digital file removed successfully",
+    removedFile: {
+        fileId,
+        originalName: digitalFile.originalName
+    }
+});
+});
+
+const getSellerDashboardStats = asyncHandler(async (req, res) =>    
+{
+    const sellerId = req.user._id;
+
+    // 1. Total Active Products
+    const totalProducts = await Product.countDocuments({
+        seller: sellerId,
+        isActive: true
+    });
+
+    // 2. Published Products
+    const publishedProducts = await Product.countDocuments({
+        seller: sellerId,
+        isActive: true,
+        status: "published"
+    });
+
+    // 3. Draft Products
+    const draftProducts = await Product.countDocuments({
+        seller: sellerId,
+        isActive: true,
+        status: "draft"
+    });
+// 4. Seller Sales Statistics
+const salesStats = await Order.aggregate([
+    // Only successful payments
+    {
+        $match: {
+            paymentStatus: "paid"
+        }
+    },
+
+    // Break order into individual items
+    {
+        $unwind: "$items"
+    },
+
+    // Find product details for every order item
+    {
+        $lookup: {
+            from: "products",
+            localField: "items.product",
+            foreignField: "_id",
+            as: "productDetails"
+        }
+    },
+
+    {
+        $unwind: "$productDetails"
+    },
+
+    // Only current seller's products
+    {
+        $match: {
+            "productDetails.seller": sellerId
+        }
+    },
+
+    // Calculate sales for each order
+    {
+        $group: {
+            _id: "$_id",
+
+            orderAmount: {
+                $sum: {
+                    $multiply: [
+                        "$items.price",
+                        "$items.quantity"
+                    ]
+                }
+            },
+
+            totalUnits: {
+                $sum: "$items.quantity"
+            }
+        }
+    },
+
+    // Final seller statistics
+    {
+        $group: {
+            _id: null,
+
+            totalOrders: {
+                $sum: 1
+            },
+
+            totalUnitsSold: {
+                $sum: "$totalUnits"
+            },
+
+            totalSales: {
+                $sum: "$orderAmount"
+            }
+        }
+    }
+]);
+   // 5. Extract Sales Statistics
+const sales = salesStats[0] || {
+    totalOrders: 0,
+    totalUnitsSold: 0,
+    totalSales: 0
+};
+
+// 6. Final Response
+res.status(200).json({
+    success: true,
+    message: "Seller dashboard statistics fetched successfully",
+
+    statistics: {
+        // Product Statistics
+        totalProducts,
+        publishedProducts,
+        draftProducts,
+
+        // Sales Statistics
+        totalOrders: sales.totalOrders,
+        totalUnitsSold: sales.totalUnitsSold,
+        totalSales: sales.totalSales
+    }
+});
+});
+
+const getSellerRecentOrders = async (req, res) => {
+  try {
+    const sellerId = req.user._id;
+
+    // 1. Pagination
+    const page = Math.max(1, Number(req.query.page) || 1);
+
+    const limit = Math.min(
+      50,
+      Math.max(1, Number(req.query.limit) || 10)
+    );
+
+    const skip = (page - 1) * limit;
+
+    // 2. Find seller's products
+  const sellerProducts = await Product.find({
+    seller: sellerId,
+    isActive: true
+}).select("_id");
+
+    const productIds = sellerProducts.map(
+      (product) => product._id
+    );
+
+    // 3. If seller has no products
+    if (productIds.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: "Seller orders fetched successfully",
+        totalOrders: 0,
+        pagination: {
+          currentPage: page,
+          limit,
+          totalOrders: 0,
+          totalPages: 0,
+          hasNextPage: false,
+          hasPrevPage: false
+        },
+        orders: []
+      });
+    }
+
+    // 4. Find paid orders containing seller products
+    const filter = {
+      paymentStatus: "paid",
+      "items.product": { $in: productIds }
+    };
+
+    // 5. Count total matching orders
+    const totalOrders = await Order.countDocuments(filter);
+
+    // 6. Fetch paginated orders
+    const orders = await Order.find(filter)
+      .populate("user", "name email")
+      .populate("items.product", "name seller price")
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit);
+
+    // 7. Filter seller's items from each order
+    const sellerOrders = orders.map((order) => {
+
+      const sellerItems = order.items.filter((item) => {
+        return (
+          item.product &&
+          item.product.seller &&
+          item.product.seller.toString() === sellerId.toString()
+        );
+      });
+
+      const sellerAmount = sellerItems.reduce(
+        (total, item) =>
+          total + item.price * item.quantity,
+        0
+      );
+
+      const sellerUnits = sellerItems.reduce(
+        (total, item) => total + item.quantity,
+        0
+      );
+
+      return {
+        orderId: order._id,
+
+        buyer: order.user,
+
+        products: sellerItems.map((item) => ({
+          productId: item.product._id,
+          productName: item.name,
+          price: item.price,
+          quantity: item.quantity,
+          subtotal: item.price * item.quantity
+        })),
+
+        totalItems: sellerUnits,
+        sellerAmount,
+
+        paymentStatus: order.paymentStatus,
+        orderStatus: order.orderStatus,
+        createdAt: order.createdAt
+      };
+    });
+
+    // 8. Pagination calculations
+    const totalPages = Math.ceil(totalOrders / limit);
+
+    // 9. Final response
+    return res.status(200).json({
+      success: true,
+      message: "Seller orders fetched successfully",
+
+      totalOrders,
+
+      pagination: {
+        currentPage: page,
+        limit,
+        totalOrders,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1
+      },
+
+      orders: sellerOrders
+    });
+
+  } catch (error) {
+    console.error("Seller Recent Orders Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch seller orders",
+      error: error.message
+    });
+  }
+};
+
+// 2. GET ALL PRODUCTS
 const getAllProducts = asyncHandler(async (req, res) => {
     const {
         search,
@@ -227,11 +1328,7 @@ const getAllProducts = asyncHandler(async (req, res) => {
     });
 });
 
-// ============================================
 // PRODUCT LIBRARY
-// GET /api/v1/admin/product-library
-// ============================================
-
 const getProductLibrary = asyncHandler(async (req, res) => {
     const {
         search,
@@ -798,10 +1895,19 @@ const downloadProductFile = asyncHandler(async (req, res) => {
 
 module.exports = {
     createProduct,
+    createSellerProduct,
+    getMySellerProducts,
+    updateSellerProduct,
+    deleteSellerProduct,
+    updateSellerProductStatus,
+    getSellerDashboardStats,
     getAllProducts,
     getProductById,
     updateProduct,
     updateProductStatus,
+    uploadSellerDigitalFile,
+    removeSellerDigitalFile,
+    getSellerRecentOrders,
     deleteProduct,
     uploadProductImages,
       getProductLibrary,

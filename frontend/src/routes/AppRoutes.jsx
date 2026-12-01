@@ -24,6 +24,10 @@ import MyDownloads from "../pages/customer/MyDownloads";
 import OrderDetails from "../pages/customer/OrderDetails";
 import Categories from "../pages/public/Categories";
 import PaymentSuccess from "../pages/customer/PaymentSuccess";
+import SellerDashboard from "../pages/user/SellerDashboard";
+import SellerProducts from "../pages/user/SellerProducts";
+
+import Store from "../pages/public/Store";
 
 function AppRoutes() {
   return (
@@ -67,6 +71,15 @@ function AppRoutes() {
         </Route>
 
          <Route path="/admin/*" element={<AdminRoute />} />
+
+        {/* Seller route */}
+<Route element={<ProtectedRoute />}>
+  <Route path="/seller/dashboard" element={<SellerDashboard />} />
+   <Route path="/seller/products" element={<SellerProducts />} />
+</Route>
+
+{/* Public Store Route */}
+<Route path="/digitalstore" element={<Store />} />
 
         {/* Auth Routes */}
         <Route path="/login" element={<Login />} />

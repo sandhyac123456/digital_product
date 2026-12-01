@@ -24,3 +24,13 @@
     scrollbar-width: none;
   }
 }
+
+/* Hide scrollbar but keep scrolling enabled */
+.seller-sidebar-scroll {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.seller-sidebar-scroll::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Edge */
+}
