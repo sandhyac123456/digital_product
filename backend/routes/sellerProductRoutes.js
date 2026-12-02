@@ -1,10 +1,10 @@
 const express = require("express");
 const router = express.Router();
 const uploadDigitalFile = require("../middleware/uploadDigitalFileMiddleware");
+const upload = require("../middleware/uploadMiddleware");
 
 const { protect } = require("../middleware/authMiddleware");
 const { sellerOnly } = require("../middleware/adminMiddleware");
-
 const {
     createSellerProduct,
     getMySellerProducts,
@@ -14,13 +14,29 @@ const {
     removeSellerDigitalFile,
     deleteSellerProduct,
     getSellerDashboardStats,
-    getSellerRecentOrders
+    getSellerRecentOrders,
+    uploadProductImages,
 } = require("../controllers/productController");
+const { uploadDigitalFiles } = require("../controllers/digitalFileController");
 
 router.use(protect, sellerOnly);
 
 // Create Product
 router.post("/", createSellerProduct);
+
+// Upload Seller Product Images
+router.post(
+    "/upload-images",
+    upload.array("images", 10),
+    uploadProductImages
+);
+
+// Upload Seller Digital Files
+router.post(
+    "/upload-digital-files",
+    uploadDigitalFile.array("files", 10),
+    uploadDigitalFiles
+);
 
 // Get My Products
 router.get("/my-products", getMySellerProducts);

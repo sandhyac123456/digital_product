@@ -166,6 +166,7 @@ const createSellerProduct = asyncHandler(async (req, res) => {
         price,
         category,
         images,
+        digitalFiles,
         maxDownloads,
         status
     } = req.body;
@@ -318,7 +319,7 @@ const createSellerProduct = asyncHandler(async (req, res) => {
         category,
 
         images: Array.isArray(images) ? images : [],
-        digitalFiles: [],
+        digitalFiles: normalizedDigitalFiles,
 
         maxDownloads: downloadLimit,
         status: productStatus,
@@ -1119,140 +1120,201 @@ res.status(200).json({
 });
 });
 
+
 const getSellerRecentOrders = async (req, res) => {
-  try {
-    const sellerId = req.user._id;
+    try {
+        const sellerId = req.user._id;
 
-    // 1. Pagination
-    const page = Math.max(1, Number(req.query.page) || 1);
+        // 1. Pagination
+        const page = Math.max(1, Number(req.query.page) || 1);
 
-    const limit = Math.min(
-      50,
-      Math.max(1, Number(req.query.limit) || 10)
-    );
-
-    const skip = (page - 1) * limit;
-
-    // 2. Find seller's products
-  const sellerProducts = await Product.find({
-    seller: sellerId,
-    isActive: true
-}).select("_id");
-
-    const productIds = sellerProducts.map(
-      (product) => product._id
-    );
-
-    // 3. If seller has no products
-    if (productIds.length === 0) {
-      return res.status(200).json({
-        success: true,
-        message: "Seller orders fetched successfully",
-        totalOrders: 0,
-        pagination: {
-          currentPage: page,
-          limit,
-          totalOrders: 0,
-          totalPages: 0,
-          hasNextPage: false,
-          hasPrevPage: false
-        },
-        orders: []
-      });
-    }
-
-    // 4. Find paid orders containing seller products
-    const filter = {
-      paymentStatus: "paid",
-      "items.product": { $in: productIds }
-    };
-
-    // 5. Count total matching orders
-    const totalOrders = await Order.countDocuments(filter);
-
-    // 6. Fetch paginated orders
-    const orders = await Order.find(filter)
-      .populate("user", "name email")
-      .populate("items.product", "name seller price")
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(limit);
-
-    // 7. Filter seller's items from each order
-    const sellerOrders = orders.map((order) => {
-
-      const sellerItems = order.items.filter((item) => {
-        return (
-          item.product &&
-          item.product.seller &&
-          item.product.seller.toString() === sellerId.toString()
+        const limit = Math.min(
+            50,
+            Math.max(1, Number(req.query.limit) || 10)
         );
-      });
 
-      const sellerAmount = sellerItems.reduce(
-        (total, item) =>
-          total + item.price * item.quantity,
-        0
-      );
+        const skip = (page - 1) * limit;
 
-      const sellerUnits = sellerItems.reduce(
-        (total, item) => total + item.quantity,
-        0
-      );
+        // 2. Filter parameters
+        const status = req.query.status || "all";
+        const search = req.query.search?.trim() || "";
 
-      return {
-        orderId: order._id,
+        // 3. Find all seller products
+        // Include inactive products too for order history
+        const sellerProducts = await Product.find({
+            seller: sellerId
+        }).select("_id");
 
-        buyer: order.user,
+        const productIds = sellerProducts.map(
+            product => product._id
+        );
 
-        products: sellerItems.map((item) => ({
-          productId: item.product._id,
-          productName: item.name,
-          price: item.price,
-          quantity: item.quantity,
-          subtotal: item.price * item.quantity
-        })),
+        // 4. Seller has no products
+        if (productIds.length === 0) {
+            return res.status(200).json({
+                success: true,
+                message: "Seller orders fetched successfully",
+                totalOrders: 0,
+                pagination: {
+                    currentPage: page,
+                    limit,
+                    totalOrders: 0,
+                    totalPages: 0,
+                    hasNextPage: false,
+                    hasPrevPage: false
+                },
+                orders: []
+            });
+        }
 
-        totalItems: sellerUnits,
-        sellerAmount,
+        // 5. Base filter
+        const filter = {
+            "items.product": {
+                $in: productIds
+            }
+        };
 
-        paymentStatus: order.paymentStatus,
-        orderStatus: order.orderStatus,
-        createdAt: order.createdAt
-      };
-    });
+        // 6. Status filter
+        if (status === "completed") {
+            filter.paymentStatus = "paid";
+        }
 
-    // 8. Pagination calculations
-    const totalPages = Math.ceil(totalOrders / limit);
+        if (status === "pending") {
+            filter.paymentStatus = "pending";
+        }
 
-    // 9. Final response
-    return res.status(200).json({
-      success: true,
-      message: "Seller orders fetched successfully",
+        if (status === "refunded") {
+            filter.paymentStatus = "refunded";
+        }
 
-      totalOrders,
+        // 7. Count matching orders
+        const totalOrders = await Order.countDocuments(filter);
 
-      pagination: {
-        currentPage: page,
-        limit,
-        totalOrders,
-        totalPages,
-        hasNextPage: page < totalPages,
-        hasPrevPage: page > 1
-      },
+        // 8. Fetch orders
+        const orders = await Order.find(filter)
+            .populate("user", "name email")
+            .populate("items.product", "name seller price")
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(limit);
 
-      orders: sellerOrders
-    });
+        // 9. Prepare seller-specific order data
+        const sellerOrders = orders.map(order => {
 
-  } catch (error) {
-    console.error("Seller Recent Orders Error:", error);
+            const sellerItems = order.items.filter(item => {
+                return (
+                    item.product &&
+                    item.product.seller &&
+                    item.product.seller.toString() ===
+                    sellerId.toString()
+                );
+            });
 
-    return res.status(500).json({
-      success: false,
-      message: "Failed to fetch seller orders",
-      error: error.message
-    });
-  }
+            const sellerAmount = sellerItems.reduce(
+                (total, item) =>
+                    total + item.price * item.quantity,
+                0
+            );
+
+            const sellerUnits = sellerItems.reduce(
+                (total, item) =>
+                    total + item.quantity,
+                0
+        );
+
+            return {
+                orderId: order._id,
+
+                buyer: order.user
+                    ? {
+                        _id: order.user._id,
+                        name: order.user.name,
+                        email: order.user.email
+                    }
+                    : null,
+
+                products: sellerItems.map(item => ({
+                    productId: item.product._id,
+                    productName: item.name,
+                    price: item.price,
+                    quantity: item.quantity,
+                    subtotal: item.price * item.quantity
+                })),
+
+                totalItems: sellerUnits,
+                sellerAmount,
+
+                paymentStatus: order.paymentStatus,
+                orderStatus: order.orderStatus,
+
+                createdAt: order.createdAt
+            };
+        });
+
+        // 10. Search
+        let finalOrders = sellerOrders;
+
+        if (search) {
+            const searchLower = search.toLowerCase();
+
+            finalOrders = sellerOrders.filter(order => {
+
+                const orderId = order.orderId
+                    .toString()
+                    .toLowerCase();
+
+                const buyerName = order.buyer?.name
+                    ?.toLowerCase() || "";
+
+                const buyerEmail = order.buyer?.email
+                    ?.toLowerCase() || "";
+
+                const productNames = order.products
+                    .map(product =>
+                        product.productName.toLowerCase()
+                    )
+                    .join(" ");
+
+                return (
+                    orderId.includes(searchLower) ||
+                    buyerName.includes(searchLower) ||
+                    buyerEmail.includes(searchLower) ||
+                    productNames.includes(searchLower)
+                );
+            });
+        }
+
+        // 11. Pagination calculations
+        const totalPages = Math.ceil(totalOrders / limit);
+
+        // 12. Response
+        return res.status(200).json({
+            success: true,
+            message: "Seller orders fetched successfully",
+
+            totalOrders: finalOrders.length,
+
+            pagination: {
+                currentPage: page,
+                limit,
+                totalOrders,
+                totalPages,
+                hasNextPage: page < totalPages,
+                hasPrevPage: page > 1
+            },
+
+            orders: finalOrders
+        });
+
+    } catch (error) {
+        console.error("Seller Recent Orders Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch seller orders",
+            error: error.message
+        });
+    }
 };
 
 // 2. GET ALL PRODUCTS
@@ -1612,10 +1674,6 @@ if (digitalFiles !== undefined) {
     });
 });
 
-
-// ============================================
-// 5. UPDATE PRODUCT STATUS
-
 const updateProductStatus = asyncHandler(async (req, res) => {
     const { id } = req.params;
     const { status } = req.body;
@@ -1662,12 +1720,6 @@ if (
         product
     });
 });
-
-
-// ============================================
-// 6. DELETE PRODUCT
-// DELETE /api/v1/admin/products/:id
-// ============================================
 
 const deleteProduct = asyncHandler(async (req, res) => {
     const { id } = req.params;
