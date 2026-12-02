@@ -1,6 +1,8 @@
 const Store = require("../models/Store");
 const asyncHandler = require("../utils/asyncHandler");
 const uploadImage = require("../utils/uploadImage");
+const Product = require("../models/Product"); 
+
 
 const generateSlug = (name) => {
     return name
@@ -300,9 +302,12 @@ const rejectStore = asyncHandler(async (req, res) => {
 
 // ================= PUBLIC STORE =================
 
+// ================= PUBLIC STORE =================
+
 const getPublicStore = asyncHandler(async (req, res) => {
     const { slug } = req.params;
 
+    // 1. Find active store by slug
     const store = await Store.findOne({
         slug,
         status: "active",
@@ -318,9 +323,24 @@ const getPublicStore = asyncHandler(async (req, res) => {
         });
     }
 
+    // 2. Fetch only this store's published products
+    const products = await Product.find({
+        store: store._id,
+        status: "published",
+        isActive: true,
+    })
+        .populate("category", "name slug")
+        .select(
+            "name slug description price images category createdAt"
+        )
+        .sort({ createdAt: -1 });
+
+    // 3. Send store and products
     res.status(200).json({
         success: true,
         store,
+        products,
+        count: products.length,
     });
 });
 

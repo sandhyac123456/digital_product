@@ -10,118 +10,144 @@ const useCartStore = create(
       cartsByUser: {},
 
       // Switch cart according to logged-in user
-      setUserCart: (userId) => {
-        const carts = get().cartsByUser;
+     setUserCart: (userId) => {
+  const carts = get().cartsByUser;
+  const guestCart = carts.guest || [];
 
-        set({
-          currentUserId: userId || null,
-          cartItems: userId ? carts[userId] || [] : [],
-        });
-      },
+  if (!userId) {
+    set({
+      currentUserId: null,
+      cartItems: guestCart,
+    });
+    return;
+  }
+
+  const userCart = carts[userId] || [];
+
+  // Merge guest cart with customer cart
+  const mergedCart = [...userCart];
+
+  guestCart.forEach((guestItem) => {
+    const alreadyExists = mergedCart.some(
+      (item) => item._id === guestItem._id
+    );
+
+    if (!alreadyExists) {
+      mergedCart.push(guestItem);
+    }
+  });
+
+  set({
+    currentUserId: userId,
+    cartItems: mergedCart,
+    cartsByUser: {
+      ...carts,
+      [userId]: mergedCart,
+      guest: [],
+    },
+  });
+},
 
       // Add product to cart
-      addToCart: (product) => {
-        const { cartItems, currentUserId } = get();
+     addToCart: (product) => {
+  const { cartItems, currentUserId } = get();
 
-        if (!currentUserId) {
-          return;
-        }
+  const cartKey = currentUserId || "guest";
 
-        const existingProduct = cartItems.find(
-          (item) => item._id === product._id
-        );
+  const existingProduct = cartItems.find(
+    (item) => item._id === product._id
+  );
 
-        if (existingProduct) return;
+  if (existingProduct) return;
 
-        const updatedCart = [
-          ...cartItems,
-          { ...product, quantity: 1 },
-        ];
+  const updatedCart = [
+    ...cartItems,
+    { ...product, quantity: 1 },
+  ];
 
-        set((state) => ({
-          cartItems: updatedCart,
-          cartsByUser: {
-            ...state.cartsByUser,
-            [currentUserId]: updatedCart,
-          },
-        }));
-      },
+  set((state) => ({
+    cartItems: updatedCart,
+    cartsByUser: {
+      ...state.cartsByUser,
+      [cartKey]: updatedCart,
+    },
+  }));
+},
 
       // Remove product
       removeFromCart: (productId) => {
-        const { cartItems, currentUserId } = get();
+  const { cartItems, currentUserId } = get();
 
-        if (!currentUserId) return;
+  const cartKey = currentUserId || "guest";
 
-        const updatedCart = cartItems.filter(
-          (item) => item._id !== productId
-        );
+  const updatedCart = cartItems.filter(
+    (item) => item._id !== productId
+  );
 
-        set((state) => ({
-          cartItems: updatedCart,
-          cartsByUser: {
-            ...state.cartsByUser,
-            [currentUserId]: updatedCart,
-          },
-        }));
-      },
+  set((state) => ({
+    cartItems: updatedCart,
+    cartsByUser: {
+      ...state.cartsByUser,
+      [cartKey]: updatedCart,
+    },
+  }));
+},
 
       // Increase quantity
-      increaseQuantity: (productId) => {
-        const { cartItems, currentUserId } = get();
+     increaseQuantity: (productId) => {
+  const { cartItems, currentUserId } = get();
 
-        if (!currentUserId) return;
+  const cartKey = currentUserId || "guest";
 
-        const updatedCart = cartItems.map((item) =>
-          item._id === productId
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
+  const updatedCart = cartItems.map((item) =>
+    item._id === productId
+      ? { ...item, quantity: item.quantity + 1 }
+      : item
+  );
 
-        set((state) => ({
-          cartItems: updatedCart,
-          cartsByUser: {
-            ...state.cartsByUser,
-            [currentUserId]: updatedCart,
-          },
-        }));
-      },
+  set((state) => ({
+    cartItems: updatedCart,
+    cartsByUser: {
+      ...state.cartsByUser,
+      [cartKey]: updatedCart,
+    },
+  }));
+},
 
       // Decrease quantity
-      decreaseQuantity: (productId) => {
-        const { cartItems, currentUserId } = get();
+     decreaseQuantity: (productId) => {
+  const { cartItems, currentUserId } = get();
 
-        if (!currentUserId) return;
+  const cartKey = currentUserId || "guest";
 
-        const updatedCart = cartItems.map((item) =>
-          item._id === productId && item.quantity > 1
-            ? { ...item, quantity: item.quantity - 1 }
-            : item
-        );
+  const updatedCart = cartItems.map((item) =>
+    item._id === productId && item.quantity > 1
+      ? { ...item, quantity: item.quantity - 1 }
+      : item
+  );
 
-        set((state) => ({
-          cartItems: updatedCart,
-          cartsByUser: {
-            ...state.cartsByUser,
-            [currentUserId]: updatedCart,
-          },
-        }));
-      },
-
+  set((state) => ({
+    cartItems: updatedCart,
+    cartsByUser: {
+      ...state.cartsByUser,
+      [cartKey]: updatedCart,
+    },
+  }));
+},
       // Clear current user's cart
-      clearCart: () => {
-        const { currentUserId } = get();
+     clearCart: () => {
+  const { currentUserId } = get();
 
-        if (!currentUserId) return;
+  const cartKey = currentUserId || "guest";
 
-        set((state) => ({
-          cartItems: [],
-          cartsByUser: {
-            ...state.cartsByUser,
-            [currentUserId]: [],
-          },
-        }));
-      },
+  set((state) => ({
+    cartItems: [],
+    cartsByUser: {
+      ...state.cartsByUser,
+      [cartKey]: [],
+    },
+  }));
+},
 
       // Total items
       getTotalItems: () => {

@@ -86,7 +86,10 @@ const verifyPayment = asyncHandler(async (req, res) => {
     }
 
     // 7. Find related MongoDB order
-    const order = await Order.findById(payment.order);
+   const order = await Order.findOne({
+    _id: payment.order,
+    user: req.user._id,
+});
 
     if (!order) {
         return res.status(404).json({
@@ -212,7 +215,21 @@ const createPaymentOrder = asyncHandler(async (req, res) => {
             message: "Order not found",
         });
     }
-
+// Prevent duplicate payment verification
+if (order.paymentStatus === "paid") {
+    return res.status(200).json({
+        success: true,
+        message: "Payment already verified. Order is completed.",
+        data: {
+            orderId: order._id,
+            paymentId: payment._id,
+            razorpayPaymentId: payment.razorpayPaymentId,
+            amount: order.totalAmount,
+            paymentStatus: order.paymentStatus,
+            orderStatus: order.orderStatus,
+        },
+    });
+}
     // 3. Check order status
     if (order.orderStatus !== "pending") {
         return res.status(400).json({

@@ -79,7 +79,7 @@ function AppRoutes() {
 </Route>
 
 {/* Public Store Route */}
-<Route path="/digitalstore" element={<Store />} />
+<Route path="/store/:slug" element={<Store />} />
 
         {/* Auth Routes */}
         <Route path="/login" element={<Login />} />

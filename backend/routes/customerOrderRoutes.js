@@ -10,8 +10,10 @@ const {
 } = require("../controllers/customerOrderController");
 
 const { protect } = require("../middleware/authMiddleware");
+const { customerOnly } = require("../middleware/adminMiddleware");
 
-router.use(protect);
+router.use(protect, customerOnly);
+
 router.post("/", createOrder);
 router.get("/my", getMyOrders);
 router.get("/:id", getMyOrderById);
