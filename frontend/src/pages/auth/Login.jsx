@@ -51,8 +51,16 @@ const Login = () => {
     }));
   };
 
-  const completeAuthRedirect = (user) => {
+const completeAuthRedirect = (user) => {
   setUser(user);
+
+  // Customer checkout se login hua hai
+  if (user.role === "customer" && location.state?.from) {
+    navigate(location.state.from, { replace: true });
+    return;
+  }
+
+  // Admin/Seller ka existing redirect
   navigate("/", { replace: true });
 };
 
@@ -271,8 +279,9 @@ const response = await api.post("/auth/login", payload);
         {/* Sign up prompt */}
         <p className="mt-4 text-center text-xs text-zinc-500">
           Don&apos;t have an account?{" "}
-          <Link
-            to="/register"
+         <Link
+  to="/register"
+  state={{ from: location.state?.from }}
             className="font-semibold text-zinc-800 underline underline-offset-4 hover:text-zinc-950"
           >
             Sign up

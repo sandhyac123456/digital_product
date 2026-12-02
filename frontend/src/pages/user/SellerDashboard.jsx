@@ -1,5 +1,6 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { getSellerOrders } from "../../services/sellerService";
 import {
   LayoutDashboard,
   Store,
@@ -46,6 +47,14 @@ export default function SellerDashboard() {
   const [activeMenu, setActiveMenu] = useState("Home");
   const [showAddProduct, setShowAddProduct] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [activeOrderTab, setActiveOrderTab] = useState("All");
+const [orderSearch, setOrderSearch] = useState("");
+const [orders, setOrders] = useState([]);
+const [ordersLoading, setOrdersLoading] = useState(false);
+const [ordersError, setOrdersError] = useState("");
+const [ordersPage, setOrdersPage] = useState(1);
+const [ordersPagination, setOrdersPagination] = useState(null);
+const [ordersTotal, setOrdersTotal] = useState(0);
 const navigate = useNavigate();
 const storeName = "DigitalStore";
 const storeSlug = "digitalstore";
@@ -53,6 +62,65 @@ const [showCopyToast, setShowCopyToast] = useState(false);
 
 // Apne actual store route ke according URL
 const storeUrl = `${window.location.origin}/${storeSlug}`;
+
+const filteredOrders = orders.filter((order) => {
+  // 1. Tab filter
+  const matchesTab =
+    activeOrderTab === "All" ||
+    (activeOrderTab === "Completed" && order.paymentStatus === "paid") ||
+    (activeOrderTab === "Awaiting payment" && order.paymentStatus === "pending") ||
+    (activeOrderTab === "Abandoned" && order.orderStatus === "abandoned") ||
+    (activeOrderTab === "Refunded" && order.paymentStatus === "refunded");
+
+  // 2. Search filter
+  const search = orderSearch.toLowerCase().trim();
+
+  const matchesSearch =
+    !search ||
+    String(order._id || "").toLowerCase().includes(search) ||
+    String(order.customerName || "").toLowerCase().includes(search) ||
+    String(order.productName || "").toLowerCase().includes(search);
+
+  return matchesTab && matchesSearch;
+});
+
+const fetchSellerOrders = async () => {
+  try {
+    setOrdersLoading(true);
+    setOrdersError("");
+
+    const statusMap = {
+      All: "all",
+      Completed: "completed",
+      "Awaiting payment": "pending",
+      Abandoned: "abandoned",
+      Refunded: "refunded",
+    };
+
+    const response = await getSellerOrders({
+      page: ordersPage,
+      limit: 10,
+      status: statusMap[activeOrderTab],
+      search: orderSearch,
+    });
+
+    setOrders(response.orders || []);
+    setOrdersPagination(response.pagination || null);
+setOrdersTotal(response.pagination?.totalOrders || 0);
+  } catch (error) {
+    console.error("Seller orders fetch error:", error);
+
+    setOrdersError(
+      error.response?.data?.message || "Failed to load orders."
+    );
+  } finally {
+    setOrdersLoading(false);
+  }
+};
+
+useEffect(() => {
+  fetchSellerOrders();
+}, [ordersPage, activeOrderTab, orderSearch]);
 
 const handleCopyStoreLink = async () => {
   try {
@@ -99,7 +167,7 @@ const handleViewStore = () => {
         px-5 border-b border-[#303030] shrink-0">
 
           <h1 className="text-2xl font-bold tracking-tight">
-            Seller<span className="text-[#d05a91]">Panel</span>
+            Digital<span className="text-[#d05a91]">Store</span>
           </h1>
 
           <button
@@ -750,6 +818,220 @@ const handleViewStore = () => {
       onDigitalProductClick={() => setShowAddProduct(true)}
     />
   )
+) : activeMenu === "Orders" ? (
+
+  <div className="w-full max-w-[1100px] mx-auto">
+
+    {/* ORDERS HEADER */}
+    <div className="mb-6">
+      <div className="flex items-center gap-2">
+        <h1 className="text-2xl font-semibold">Orders</h1>
+
+        <span className="text-gray-500 text-sm cursor-help">ⓘ</span>
+      </div>
+
+      <p className="text-gray-400 text-sm mt-1">
+        Every order, customer and payment.
+      </p>
+    </div>
+
+    {/* ORDERS CONTAINER */}
+    <div className="bg-[#111111] border border-[#303030] rounded-2xl p-3 md:p-4">
+
+      {/* TABS + SEARCH */}
+      <div className="flex flex-col xl:flex-row items-start xl:items-center justify-between gap-3">
+
+        {/* ORDER FILTER TABS */}
+        <div className="flex items-center flex-wrap border border-[#383838] rounded-lg overflow-hidden">
+
+          {["All", "Completed", "Awaiting payment", "Abandoned", "Refunded"].map((tab) => (
+  <button
+    key={tab}
+    onClick={() => setActiveOrderTab(tab)}
+    className={`px-4 py-2.5 text-sm border-r last:border-r-0 border-[#383838] transition
+    ${
+      activeOrderTab === tab
+        ? "bg-[#33252d] text-[#e88ab3] font-medium"
+        : "text-gray-400 hover:bg-[#222222] hover:text-white"
+    }`}
+  >
+    {tab}
+  </button>
+))}
+
+        </div>
+
+        {/* SEARCH */}
+        <div className="flex items-center gap-2 border border-[#383838]
+          rounded-lg px-3 py-2 w-full xl:w-[290px]">
+
+          <Search size={15} className="text-gray-500 shrink-0" />
+
+          <input
+  type="text"
+  placeholder="Search orders"
+  value={orderSearch}
+  onChange={(e) => setOrderSearch(e.target.value)}
+  className="bg-transparent outline-none text-sm text-white
+  placeholder:text-gray-500 w-full"
+/>
+
+        </div>
+
+      </div>
+
+ 
+{ordersLoading ? (
+  <div className="min-h-[250px] flex items-center justify-center text-gray-400">
+    Loading orders...
+  </div>
+) : ordersError ? (
+  <div className="min-h-[250px] flex flex-col items-center justify-center text-center">
+    <p className="text-red-400">{ordersError}</p>
+
+    <button
+      onClick={fetchSellerOrders}
+      className="mt-4 border border-[#383838] hover:bg-[#242424] rounded-lg px-4 py-2 text-sm"
+    >
+      Retry
+    </button>
+  </div>
+) : filteredOrders.length === 0 ? (
+  <div className="min-h-[250px] md:min-h-[300px]
+    flex flex-col items-center justify-center text-center px-4">
+
+    <h2 className="text-lg font-semibold text-white">
+      No orders yet
+    </h2>
+
+    <p className="text-gray-400 text-sm mt-2">
+      Share a product to make your first sale.
+    </p>
+
+    <button
+      onClick={() => handleMenuClick("My Products")}
+      className="mt-7 border border-[#383838] hover:bg-[#242424]
+      text-white rounded-lg px-4 py-2 text-sm transition"
+    >
+      View products
+    </button>
+  </div>
+) : (
+  <div className="overflow-x-auto mt-4">
+  <table className="w-full min-w-[800px] border-collapse">
+    <thead>
+      <tr className="border-b border-[#2a2a2a] text-gray-400 text-sm">
+        <th className="text-left py-4 px-4">Order ID</th>
+        <th className="text-left py-4 px-4">Customer</th>
+        <th className="text-left py-4 px-4">Product</th>
+        <th className="text-left py-4 px-4">Date</th>
+        <th className="text-left py-4 px-4">Amount</th>
+        <th className="text-left py-4 px-4">Payment</th>
+      </tr>
+    </thead>
+
+    <tbody>
+  {filteredOrders.map((order) => (
+    <tr
+      key={order.orderId}
+      className="border-b border-[#2a2a2a] hover:bg-[#171717] transition"
+    >
+      {/* Order ID */}
+      <td className="py-4 px-4 text-sm text-gray-300">
+        #{order.orderId?.toString().slice(-8)}
+      </td>
+
+      {/* Customer */}
+      <td className="py-4 px-4">
+        <div className="text-sm text-white">
+          {order.buyer?.name || "Customer"}
+        </div>
+        <div className="text-xs text-gray-500 mt-1">
+          {order.buyer?.email || ""}
+        </div>
+      </td>
+
+      {/* Products */}
+      <td className="py-4 px-4 text-sm text-gray-300">
+        <div>
+          {order.products?.map((product, index) => (
+            <div key={product.productId || index} className="mb-1">
+              {product.productName} × {product.quantity}
+            </div>
+          ))}
+        </div>
+      </td>
+
+      {/* Date */}
+      <td className="py-4 px-4 text-sm text-gray-400">
+        {order.createdAt
+          ? new Date(order.createdAt).toLocaleDateString("en-IN")
+          : "-"}
+      </td>
+
+      {/* Amount */}
+      <td className="py-4 px-4 text-sm text-white font-medium">
+        ₹{order.sellerAmount || 0}
+      </td>
+
+      {/* Payment Status */}
+      <td className="py-4 px-4">
+        <span
+          className={`px-3 py-1 rounded-full text-xs font-medium ${
+            order.paymentStatus === "paid"
+              ? "bg-green-500/10 text-green-400"
+              : order.paymentStatus === "refunded"
+              ? "bg-purple-500/10 text-purple-400"
+              : "bg-yellow-500/10 text-yellow-400"
+          }`}
+        >
+          {order.paymentStatus || "pending"}
+        </span>
+      </td>
+    </tr>
+  ))}
+</tbody>
+  </table>
+
+  {/* Orders Pagination */}
+<div className="flex items-center justify-between mt-6 border-t border-[#2a2a2a] pt-4">
+
+  <p className="text-sm text-gray-400">
+    Total Orders: <span className="text-white font-medium">{ordersTotal}</span>
+  </p>
+
+  <div className="flex items-center gap-2">
+
+    <button
+      disabled={!ordersPagination?.hasPrevPage || ordersLoading}
+      onClick={() => setOrdersPage((prev) => prev - 1)}
+      className="px-4 py-2 text-sm rounded-lg border border-[#333] text-gray-300 hover:bg-[#222] disabled:opacity-40 disabled:cursor-not-allowed"
+    >
+      Previous
+    </button>
+
+    <span className="text-sm text-gray-400 px-2">
+      Page {ordersPagination?.currentPage || 1} of {ordersPagination?.totalPages || 1}
+    </span>
+
+    <button
+      disabled={!ordersPagination?.hasNextPage || ordersLoading}
+      onClick={() => setOrdersPage((prev) => prev + 1)}
+      className="px-4 py-2 text-sm rounded-lg border border-[#333] text-gray-300 hover:bg-[#222] disabled:opacity-40 disabled:cursor-not-allowed"
+    >
+      Next
+    </button>
+
+  </div>
+</div>
+</div>
+)}
+
+
+    </div>
+
+  </div>
+
 ) : (
 
               /* OTHER SIDEBAR PAGES */
