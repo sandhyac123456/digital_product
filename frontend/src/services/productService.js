@@ -11,9 +11,9 @@ const getProductById = async (id) => {
   return response.data;
 };
 
-// Create Product
+// Create Seller Product
 const createProduct = async (productData) => {
-  const response = await api.post("admin/products", productData);
+  const response = await api.post("/seller/products", productData);
   return response.data;
 };
 
@@ -25,7 +25,7 @@ const uploadProductImages = async (images) => {
     formData.append("images", image);
   });
 
-  const response = await api.post("/admin/products/upload-images", formData, {
+  const response = await api.post("/seller/products/upload-images", formData, {
     headers: {
       "Content-Type": "multipart/form-data",
     },
@@ -42,7 +42,7 @@ const uploadDigitalFiles = async (files) => {
   });
 
   const response = await api.post(
-    "/admin/digital-files/upload",
+    "/seller/products/upload-digital-files",
     formData,
     {
       headers: {

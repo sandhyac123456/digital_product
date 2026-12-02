@@ -1,232 +1,3 @@
-// import { Link, useNavigate } from "react-router-dom";
-// import {
-//   ShoppingCart,
-//   Trash2,
-//   Plus,
-//   Minus,
-//   ArrowLeft,
-//   ShieldCheck,
-// } from "lucide-react";
-// import useCartStore from "../../stores/cartStore";
-
-// function Cart() {
-//   const navigate = useNavigate();
-
-//   const cartItems = useCartStore((state) => state.cartItems);
-//   const removeFromCart = useCartStore((state) => state.removeFromCart);
-//   const increaseQuantity = useCartStore((state) => state.increaseQuantity);
-//   const decreaseQuantity = useCartStore((state) => state.decreaseQuantity);
-
-//   const totalItems = cartItems.reduce(
-//     (total, item) => total + item.quantity,
-//     0
-//   );
-
-//   const totalPrice = cartItems.reduce(
-//     (total, item) => total + item.price * item.quantity,
-//     0
-//   );
-
-//   // Empty Cart
-//   if (cartItems.length === 0) {
-//     return (
-//       <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center">
-//         <div className="rounded-full bg-indigo-100 p-6 text-indigo-600">
-//           <ShoppingCart size={48} />
-//         </div>
-
-//         <h1 className="mt-6 text-3xl font-bold text-gray-900">
-//           Your cart is empty
-//         </h1>
-
-//         <p className="mt-3 text-gray-500">
-//           You haven't added any digital products to your cart yet.
-//         </p>
-
-//         <Link
-//           to="/products"
-//           className="mt-7 rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white hover:bg-indigo-700"
-//         >
-//           Explore Products
-//         </Link>
-//       </div>
-//     );
-//   }
-
-//   return (
-//     <div className="min-h-screen bg-gray-50">
-//       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-
-//         {/* Header */}
-//         <div className="mb-8">
-//           <Link
-//             to="/products"
-//             className="inline-flex items-center gap-2 text-sm font-medium text-indigo-600 hover:text-indigo-800"
-//           >
-//             <ArrowLeft size={16} />
-//             Continue Shopping
-//           </Link>
-
-//           <h1 className="mt-5 text-3xl font-bold text-gray-900">
-//             Shopping Cart
-//           </h1>
-
-//           <p className="mt-2 text-gray-500">
-//             Review your digital products before checkout.
-//           </p>
-//         </div>
-
-//         {/* Main Content */}
-//         <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-
-//           {/* Cart Products */}
-//           <div className="space-y-5 lg:col-span-2">
-//             {cartItems.map((item) => {
-//               const categoryName =
-//                 typeof item.category === "object"
-//                   ? item.category?.name
-//                   : item.category;
-
-//               const productImage =
-//                 item.image ||
-//                 item.images?.[0]?.url ||
-//                 item.images?.[0] ||
-//                 "https://placehold.co/600x400?text=Digital+Product";
-
-//               return (
-//                 <div
-//                   key={item._id}
-//                   className="flex flex-col gap-5 rounded-2xl border border-gray-200 bg-white p-5 sm:flex-row"
-//                 >
-//                   {/* Product Image */}
-//                   <div className="h-36 w-full shrink-0 overflow-hidden rounded-xl bg-gray-100 sm:w-36">
-//                     <img
-//                       src={productImage}
-//                       alt={item.name}
-//                       className="h-full w-full object-cover"
-//                     />
-//                   </div>
-
-//                   {/* Product Details */}
-//                   <div className="flex flex-1 flex-col justify-between">
-//                     <div>
-//                       {categoryName && (
-//                         <span className="text-xs font-medium text-indigo-600">
-//                           {categoryName}
-//                         </span>
-//                       )}
-
-//                       <h2 className="mt-1 text-lg font-bold text-gray-900">
-//                         {item.name}
-//                       </h2>
-
-//                       <p className="mt-2 text-sm text-gray-500">
-//                         Digital Product · Instant Access
-//                       </p>
-//                     </div>
-
-//                     {/* Quantity & Remove */}
-//                     <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-//                       <div className="flex items-center gap-4 rounded-lg border border-gray-200 px-3 py-2">
-//                         <button
-//                           onClick={() => decreaseQuantity(item._id)}
-//                           className="text-gray-600 hover:text-indigo-600"
-//                           aria-label="Decrease quantity"
-//                         >
-//                           <Minus size={16} />
-//                         </button>
-
-//                         <span className="min-w-5 text-center font-medium">
-//                           {item.quantity}
-//                         </span>
-
-//                         <button
-//                           onClick={() => increaseQuantity(item._id)}
-//                           className="text-gray-600 hover:text-indigo-600"
-//                           aria-label="Increase quantity"
-//                         >
-//                           <Plus size={16} />
-//                         </button>
-//                       </div>
-
-//                       <button
-//                         onClick={() => removeFromCart(item._id)}
-//                         className="flex items-center gap-2 text-sm text-red-500 hover:text-red-700"
-//                       >
-//                         <Trash2 size={16} />
-//                         Remove
-//                       </button>
-//                     </div>
-//                   </div>
-
-//                   {/* Price */}
-//                   <div className="sm:text-right">
-//                     <p className="text-lg font-bold text-gray-900">
-//                       ₹{item.price * item.quantity}
-//                     </p>
-
-//                     <p className="mt-1 text-xs text-gray-500">
-//                       ₹{item.price} per item
-//                     </p>
-//                   </div>
-//                 </div>
-//               );
-//             })}
-//           </div>
-
-//           {/* Order Summary */}
-//           <div>
-//             <div className="sticky top-24 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-//               <h2 className="text-xl font-bold text-gray-900">
-//                 Order Summary
-//               </h2>
-
-//               <div className="mt-6 space-y-4">
-//                 <div className="flex justify-between text-gray-600">
-//                   <span>Total Items</span>
-//                   <span>{totalItems}</span>
-//                 </div>
-
-//                 <div className="flex justify-between text-gray-600">
-//                   <span>Subtotal</span>
-//                   <span>₹{totalPrice}</span>
-//                 </div>
-
-//                 <div className="flex justify-between text-gray-600">
-//                   <span>Discount</span>
-//                   <span>₹0</span>
-//                 </div>
-
-//                 <div className="border-t border-gray-200 pt-4">
-//                   <div className="flex justify-between text-lg font-bold text-gray-900">
-//                     <span>Total</span>
-//                     <span>₹{totalPrice}</span>
-//                   </div>
-//                 </div>
-//               </div>
-
-//               {/* Checkout */}
-//               <button
-//                 onClick={() => navigate("/checkout")}
-//                 className="mt-6 w-full rounded-xl bg-indigo-600 py-3.5 font-semibold text-white transition hover:bg-indigo-700"
-//               >
-//                 Proceed to Checkout
-//               </button>
-
-//               <div className="mt-4 flex items-center justify-center gap-2 text-xs text-gray-500">
-//                 <ShieldCheck size={16} className="text-green-600" />
-//                 Secure & Protected Checkout
-//               </div>
-//             </div>
-//           </div>
-
-//         </div>
-//       </div>
-//     </div>
-//   );
-// }
-
-// export default Cart;
 
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -239,11 +10,19 @@ import {
   ArrowRight,
 } from "lucide-react";
 import useCartStore from "../../stores/cartStore";
+import useAuthStore from "../../stores/authStore";
 
 function Cart() {
   const navigate = useNavigate();
 
   const cartItems = useCartStore((state) => state.cartItems);
+  const isAuthenticated = useAuthStore(
+  (state) => state.isAuthenticated
+);
+
+const authLoading = useAuthStore(
+  (state) => state.loading
+);
   const removeFromCart = useCartStore((state) => state.removeFromCart);
   const increaseQuantity = useCartStore((state) => state.increaseQuantity);
   const decreaseQuantity = useCartStore((state) => state.decreaseQuantity);
@@ -450,7 +229,19 @@ function Cart() {
 
               <button
                 type="button"
-                onClick={() => navigate("/checkout")}
+                onClick={() => {
+  if (authLoading) return;
+
+  if (!isAuthenticated) {
+    navigate("/login", {
+      state: { from: "/checkout" },
+    });
+    return;
+  }
+
+  navigate("/checkout");
+}}
+disabled={authLoading}
                 className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
               >
                 Proceed to Checkout
