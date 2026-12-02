@@ -65,7 +65,7 @@ const authLoading = useAuthStore(
   // Loading State
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FAFAFA] py-10">
+      <div className="min-h-screen bg-[#faf9f8] py-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-12">
             <div className="aspect-[4/3] animate-pulse rounded-2xl border border-zinc-200 bg-white lg:col-span-7" />
@@ -79,15 +79,15 @@ const authLoading = useAuthStore(
   // Error State
   if (error) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center bg-[#FAFAFA] px-4">
+      <div className="flex min-h-[60vh] items-center justify-center bg-[#faf9f8] px-4">
         <div className="max-w-md rounded-2xl border border-zinc-200 bg-white p-8 text-center">
-          <h2 className="text-xl font-bold text-zinc-950">
+          <h2 className="text-xl font-bold text-[#241b1d]">
             Something went wrong
           </h2>
           <p className="mt-2 text-sm text-zinc-500">{error}</p>
           <button
             onClick={() => navigate("/products")}
-            className="mt-6 rounded-xl bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-800"
+            className="mt-6 rounded-xl bg-[#4A2530] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#351923]"
           >
             Back to Products
           </button>
@@ -99,8 +99,8 @@ const authLoading = useAuthStore(
   // Product Not Found
   if (!product) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center bg-[#FAFAFA]">
-        <h2 className="text-xl font-bold text-zinc-900">Product not found</h2>
+      <div className="flex min-h-[60vh] items-center justify-center bg-[#faf9f8]">
+        <h2 className="text-xl font-bold text-[#241b1d]">Product not found</h2>
       </div>
     );
   }
@@ -129,20 +129,20 @@ const authLoading = useAuthStore(
   const features = Array.isArray(product.features) ? product.features : [];
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA]">
+    <div className="min-h-screen bg-[#faf9f8]">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
         {/* Top Breadcrumb */}
         <div className="mb-6 flex items-center justify-between">
           <Link
             to="/products"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 transition hover:text-zinc-950"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 transition hover:text-[#4A2530]"
           >
             <ArrowLeft size={16} />
             Back to Products
           </Link>
 
           {categoryName && (
-            <span className="rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700">
+            <span className="rounded-lg border border-[#e5d9d5] bg-white px-3 py-1 text-xs font-medium text-[#4A2530]">
               {categoryName}
             </span>
           )}
@@ -151,8 +151,8 @@ const authLoading = useAuthStore(
         <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
           {/* LEFT - Media Gallery & Description */}
           <div className="space-y-6 lg:col-span-7">
-            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
-              <div className="aspect-[16/11] w-full bg-zinc-100">
+            <div className="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white">
+              <div className="aspect-[16/11] w-full bg-[#f6f3f1]">
                 <img
                   src={activeImage}
                   alt={product.name}
@@ -170,7 +170,7 @@ const authLoading = useAuthStore(
                       onClick={() => setSelectedImage(imgUrl)}
                       className={`h-16 w-20 shrink-0 overflow-hidden rounded-lg border-2 transition ${
                         activeImage === imgUrl
-                          ? "border-indigo-600"
+                          ? "border-[#4A2530]"
                           : "border-transparent opacity-70 hover:opacity-100"
                       }`}
                     >
@@ -186,8 +186,8 @@ const authLoading = useAuthStore(
             </div>
 
             {/* Description & Included Features Card */}
-            <div className="rounded-2xl border border-zinc-200 bg-white p-6 sm:p-8">
-              <h2 className="text-lg font-bold text-zinc-950">
+            <div className="rounded-2xl border border-zinc-200/90 bg-white p-6 sm:p-8">
+              <h2 className="text-lg font-bold text-[#241b1d]">
                 Overview
               </h2>
               <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-zinc-600 sm:text-base">
@@ -196,7 +196,7 @@ const authLoading = useAuthStore(
 
               {features.length > 0 && (
                 <div className="mt-8 border-t border-zinc-100 pt-6">
-                  <h3 className="text-base font-bold text-zinc-950">
+                  <h3 className="text-base font-bold text-[#241b1d]">
                     What&apos;s Included
                   </h3>
                   <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -205,7 +205,7 @@ const authLoading = useAuthStore(
                         key={index}
                         className="flex items-start gap-2.5 text-sm text-zinc-700"
                       >
-                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#f5efed] text-[#4A2530]">
                           <Check size={13} />
                         </span>
                         <span>{feature}</span>
@@ -219,19 +219,19 @@ const authLoading = useAuthStore(
 
           {/* RIGHT - Sticky Purchase Panel */}
           <div className="lg:sticky lg:top-24 lg:col-span-5">
-            <div className="rounded-2xl border border-zinc-200 bg-white p-6 sm:p-8">
+            <div className="rounded-2xl border border-zinc-200/90 bg-white p-6 sm:p-8">
               {categoryName && (
-                <span className="inline-block rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">
+                <span className="inline-block rounded-lg bg-[#f5efed] px-3 py-1 text-xs font-semibold text-[#4A2530]">
                   {categoryName}
                 </span>
               )}
 
-              <h1 className="mt-3 text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
+              <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#241b1d] sm:text-3xl">
                 {product.name}
               </h1>
 
               {/* Price Box */}
-              <div className="mt-6 rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4">
+              <div className="mt-6 rounded-xl border border-[#e5d9d5] bg-[#faf9f8] p-4">
                 <div className="flex items-baseline justify-between">
                   <span className="text-xs font-medium uppercase tracking-wider text-zinc-500">
                     One-time License
@@ -242,7 +242,7 @@ const authLoading = useAuthStore(
                 </div>
 
                 <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-3xl font-extrabold tabular-nums text-zinc-950 sm:text-4xl">
+                  <span className="text-3xl font-extrabold tabular-nums text-[#241b1d] sm:text-4xl">
                     ₹{product.price}
                   </span>
                   <span className="text-xs text-zinc-500">
@@ -257,7 +257,7 @@ const authLoading = useAuthStore(
                   addToCart(product);
                   navigate("/cart");
                 }}
-                className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-xl bg-indigo-600 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
+                className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-xl bg-[#4A2530] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#351923]"
               >
                 <ShoppingBag size={18} />
                 Buy Now — ₹{product.price}
@@ -266,17 +266,17 @@ const authLoading = useAuthStore(
               {/* Product Highlights */}
               <div className="mt-6 space-y-3 border-t border-zinc-100 pt-6 text-sm">
                 <div className="flex items-center gap-3 text-zinc-600">
-                  <Download size={17} className="shrink-0 text-indigo-600" />
+                  <Download size={17} className="shrink-0 text-[#4A2530]" />
                   <span>Immediate access in My Downloads after payment</span>
                 </div>
 
                 <div className="flex items-center gap-3 text-zinc-600">
-                  <ShieldCheck size={17} className="shrink-0 text-indigo-600" />
+                  <ShieldCheck size={17} className="shrink-0 text-[#4A2530]" />
                   <span>Encrypted checkout & server-verified payment</span>
                 </div>
 
                 <div className="flex items-center gap-3 text-zinc-600">
-                  <FileCheck2 size={17} className="shrink-0 text-indigo-600" />
+                  <FileCheck2 size={17} className="shrink-0 text-[#4A2530]" />
                   <span>Protected private storage download links</span>
                 </div>
               </div>

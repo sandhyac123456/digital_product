@@ -142,14 +142,14 @@ function Categories() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA]">
+    <div className="min-h-screen bg-[#faf9f8]">
       {/* Page Header */}
-      <section className="border-b border-zinc-200/80 bg-white">
+      <section className="border-b border-[#e8e2df] bg-white">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
-          <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8b626b]">
             Collections
           </span>
-          <h1 className="mt-1.5 text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl">
+          <h1 className="mt-1.5 text-3xl font-bold tracking-tight text-[#241b1d] sm:text-4xl">
             Explore Categories
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-zinc-500 sm:text-base">
@@ -165,12 +165,12 @@ function Categories() {
             {[1, 2, 3, 4].map((n) => (
               <div
                 key={n}
-                className="h-64 animate-pulse rounded-xl border border-zinc-200 bg-white"
+                className="h-64 animate-pulse rounded-2xl border border-zinc-200 bg-white"
               />
             ))}
           </div>
         ) : categories.length === 0 ? (
-          <div className="rounded-xl border border-zinc-200 bg-white py-16 text-center">
+          <div className="rounded-2xl border border-zinc-200/90 bg-white py-16 text-center">
             <p className="text-sm font-medium text-zinc-700">
               No categories available right now.
             </p>
@@ -188,10 +188,10 @@ function Categories() {
                     handleCategoryClick(category);
                   }
                 }}
-                className="group flex cursor-pointer flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white transition-all duration-200 hover:border-zinc-300 hover:shadow-md"
+                className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-zinc-200/90 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#c7aab0] hover:shadow-md"
               >
                 {/* Media */}
-                <div className="aspect-[16/10] w-full overflow-hidden bg-zinc-100">
+                <div className="aspect-[16/10] w-full overflow-hidden bg-[#f6f3f1]">
                   {category.image ? (
                     <img
                       src={category.image}
@@ -199,7 +199,7 @@ function Categories() {
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-zinc-100 text-zinc-400">
+                    <div className="flex h-full w-full items-center justify-center bg-[#f5efed] text-[#4A2530]">
                       <FolderOpen size={28} />
                     </div>
                   )}
@@ -208,7 +208,7 @@ function Categories() {
                 {/* Body */}
                 <div className="flex flex-1 flex-col justify-between p-5">
                   <div>
-                    <h2 className="text-lg font-semibold text-zinc-950 transition-colors group-hover:text-indigo-600">
+                    <h2 className="text-lg font-semibold text-[#241b1d] transition-colors group-hover:text-[#4A2530]">
                       {category.name}
                     </h2>
 
@@ -218,7 +218,7 @@ function Categories() {
                     </p>
                   </div>
 
-                  <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600">
+                  <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#4A2530]">
                     Explore Products
                     <ArrowUpRight
                       size={14}

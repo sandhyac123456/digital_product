@@ -328,16 +328,16 @@ function Products() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA]">
+    <div className="min-h-screen bg-[#faf9f8]">
       {/* Page Header */}
-      <section className="border-b border-zinc-200/80 bg-white">
+      <section className="border-b border-[#e8e2df] bg-white">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8b626b]">
                 Catalog
               </span>
-              <h1 className="mt-1.5 text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl">
+              <h1 className="mt-1.5 text-3xl font-bold tracking-tight text-[#241b1d] sm:text-4xl">
                 Explore Digital Products
               </h1>
               <p className="mt-2 max-w-2xl text-sm text-zinc-500 sm:text-base">
@@ -349,7 +349,7 @@ function Products() {
             {!loading && !error && (
               <p className="text-sm font-medium text-zinc-500">
                 Showing{" "}
-                <span className="font-semibold text-zinc-900">
+                <span className="font-semibold text-[#241b1d]">
                   {filteredProducts.length}
                 </span>{" "}
                 {filteredProducts.length === 1 ? "product" : "products"}
@@ -366,10 +366,10 @@ function Products() {
                   <button
                     key={item.value}
                     onClick={() => setCategory(item.value)}
-                    className={`shrink-0 rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
+                    className={`shrink-0 rounded-xl px-4 py-2 text-xs font-semibold transition ${
                       active
-                        ? "bg-zinc-950 text-white"
-                        : "border border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-300 hover:bg-white"
+                        ? "bg-[#4A2530] text-white"
+                        : "border border-[#e5d9d5] bg-[#faf9f8] text-zinc-700 hover:border-[#c7aab0] hover:bg-[#f5efed] hover:text-[#4A2530]"
                     }`}
                   >
                     {item.name}
@@ -384,7 +384,7 @@ function Products() {
       {/* Main Content */}
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
         {/* Filter Bar */}
-        <div className="mb-8 rounded-xl border border-zinc-200/90 bg-white p-3.5 sm:p-4">
+        <div className="mb-8 rounded-2xl border border-zinc-200/90 bg-white p-3.5 sm:p-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
             {/* Search Input */}
             <div className="relative sm:col-span-2 lg:col-span-5">
@@ -397,14 +397,14 @@ function Products() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search products by name..."
-                className="h-10 w-full rounded-lg border border-zinc-200 bg-zinc-50/70 pl-9 pr-8 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600/15"
+                className="h-10 w-full rounded-xl border border-zinc-200 bg-[#faf9f8] pl-9 pr-8 text-sm text-[#241b1d] placeholder-zinc-400 outline-none transition focus:border-[#4A2530] focus:bg-white focus:ring-2 focus:ring-[#4A2530]/10"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch("")}
                   aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-[#4A2530]"
                 >
                   <X size={15} />
                 </button>
@@ -416,7 +416,7 @@ function Products() {
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-700 outline-none transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/15"
+                className="h-10 w-full rounded-xl border border-zinc-200 bg-[#faf9f8] px-3 text-sm text-[#241b1d] outline-none transition focus:border-[#4A2530] focus:bg-white focus:ring-2 focus:ring-[#4A2530]/10"
               >
                 {categories.map((item) => (
                   <option key={item.value} value={item.value}>
@@ -431,7 +431,7 @@ function Products() {
               <select
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value)}
-                className="h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-700 outline-none transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/15"
+                className="h-10 w-full rounded-xl border border-zinc-200 bg-[#faf9f8] px-3 text-sm text-[#241b1d] outline-none transition focus:border-[#4A2530] focus:bg-white focus:ring-2 focus:ring-[#4A2530]/10"
               >
                 <option value="all">Price: Any</option>
                 <option value="299">Under ₹299</option>
@@ -446,7 +446,7 @@ function Products() {
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
-                className="h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-700 outline-none transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/15"
+                className="h-10 w-full rounded-xl border border-zinc-200 bg-[#faf9f8] px-3 text-sm text-[#241b1d] outline-none transition focus:border-[#4A2530] focus:bg-white focus:ring-2 focus:ring-[#4A2530]/10"
               >
                 <option value="default">Sort: Featured</option>
                 <option value="low-high">Price: Low to High</option>
@@ -464,7 +464,7 @@ function Products() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="font-medium text-indigo-600 hover:text-indigo-700"
+                className="font-semibold text-[#4A2530] hover:text-[#351923]"
               >
                 Reset all filters
               </button>
@@ -478,7 +478,7 @@ function Products() {
             {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
               <div
                 key={n}
-                className="h-72 animate-pulse rounded-xl border border-zinc-200 bg-white"
+                className="h-72 animate-pulse rounded-2xl border border-zinc-200 bg-white"
               />
             ))}
           </div>
@@ -486,7 +486,7 @@ function Products() {
 
         {/* Error State */}
         {!loading && error && (
-          <div className="rounded-xl border border-red-200 bg-red-50/70 px-6 py-12 text-center">
+          <div className="rounded-2xl border border-red-200 bg-red-50/70 px-6 py-12 text-center">
             <h3 className="text-base font-semibold text-red-700">
               Unable to load products
             </h3>
@@ -500,8 +500,8 @@ function Products() {
             {filteredProducts.length > 0 ? (
               <ProductGrid products={filteredProducts} />
             ) : (
-              <div className="rounded-xl border border-zinc-200 bg-white px-6 py-16 text-center">
-                <h3 className="text-base font-semibold text-zinc-900">
+              <div className="rounded-2xl border border-zinc-200/90 bg-white px-6 py-16 text-center">
+                <h3 className="text-base font-semibold text-[#241b1d]">
                   No matching products found
                 </h3>
                 <p className="mt-1.5 text-sm text-zinc-500">
@@ -511,7 +511,7 @@ function Products() {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="mt-5 rounded-lg bg-zinc-950 px-4 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800"
+                    className="mt-5 rounded-xl bg-[#4A2530] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#351923]"
                   >
                     Clear Filters
                   </button>

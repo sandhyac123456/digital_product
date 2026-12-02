@@ -149,7 +149,7 @@ function ProductLibrary() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-[#241b1d] sm:text-3xl">
             Product Library
           </h1>
           <p className="mt-1 text-sm text-zinc-500">
@@ -157,7 +157,7 @@ function ProductLibrary() {
           </p>
         </div>
 
-        <span className="inline-flex w-fit items-center gap-2 rounded-xl border border-indigo-200/80 bg-indigo-50/70 px-3.5 py-2 text-xs font-semibold text-indigo-700">
+        <span className="inline-flex w-fit items-center gap-2 rounded-xl border border-[#e5d9d5] bg-[#f5efed] px-3.5 py-2 text-xs font-semibold text-[#4A2530]">
           <FolderOpen size={15} />
           Digital Vault
         </span>
@@ -170,7 +170,7 @@ function ProductLibrary() {
             <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
               Total Products
             </p>
-            <p className="mt-2 font-mono text-2xl font-bold text-zinc-950">
+            <p className="mt-2 font-mono text-2xl font-bold text-[#241b1d]">
               {totalProducts}
             </p>
             <p className="mt-1 text-xs text-zinc-400">
@@ -182,7 +182,7 @@ function ProductLibrary() {
             <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
               Files on Page
             </p>
-            <p className="mt-2 font-mono text-2xl font-bold text-indigo-600">
+            <p className="mt-2 font-mono text-2xl font-bold text-[#4A2530]">
               {totalFiles}
             </p>
             <p className="mt-1 text-xs text-zinc-400">
@@ -219,7 +219,7 @@ function ProductLibrary() {
               setPage(1);
             }}
             placeholder="Search products by name..."
-            className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 pl-10 pr-4 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600/15"
+            className="h-10 w-full rounded-xl border border-zinc-200 bg-[#faf9f8] pl-10 pr-4 text-sm text-[#241b1d] placeholder-zinc-400 outline-none transition focus:border-[#4A2530] focus:bg-white focus:ring-2 focus:ring-[#4A2530]/10"
           />
         </div>
       </div>
@@ -227,7 +227,7 @@ function ProductLibrary() {
       {/* Loading */}
       {loading && (
         <div className="rounded-2xl border border-zinc-200/90 bg-white py-16 text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-zinc-200 border-t-indigo-600" />
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#e5d9d5] border-t-[#4A2530]" />
           <p className="mt-3 text-xs font-medium text-zinc-500">
             Loading product library...
           </p>
@@ -323,7 +323,7 @@ function ProductLibrary() {
                     Digital Files
                   </h3>
 
-                  <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-indigo-700">
+                  <span className="rounded-md bg-[#f5efed] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#4A2530]">
                     {product.digitalFiles?.length || 0} Files
                   </span>
                 </div>
@@ -335,15 +335,15 @@ function ProductLibrary() {
                       return (
                         <div
                           key={file._id || index}
-                          className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-3"
+                          className="rounded-xl border border-zinc-200/80 bg-[#faf9f8] p-3"
                         >
                           <div className="flex items-start gap-3">
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white text-indigo-600">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#e5d9d5] bg-[#f5efed] text-[#4A2530]">
                               <FileIcon size={17} />
                             </div>
 
                             <div className="min-w-0 flex-1">
-                              <p className="break-all text-xs font-semibold text-zinc-900">
+                              <p className="break-all text-xs font-semibold text-[#241b1d]">
                                 {file.originalName}
                               </p>
 
@@ -366,7 +366,7 @@ function ProductLibrary() {
                                 )
                               }
                               disabled={previewLoading}
-                              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 transition hover:border-indigo-200 hover:bg-indigo-50/60 hover:text-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 transition hover:border-[#c7aab0] hover:bg-[#f5efed] hover:text-[#4A2530] disabled:cursor-not-allowed disabled:opacity-50"
                             >
                               <Eye size={14} />
                               Preview
@@ -381,7 +381,7 @@ function ProductLibrary() {
                                   file.originalName
                                 )
                               }
-                              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-zinc-950 px-3 text-xs font-semibold text-white transition hover:bg-zinc-800"
+                              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#4A2530] px-3 text-xs font-semibold text-white transition hover:bg-[#351923]"
                             >
                               <Download size={14} />
                               Download
@@ -425,8 +425,8 @@ function ProductLibrary() {
                 onClick={() => setPage(pageNumber)}
                 className={`h-9 min-w-9 rounded-xl px-3 font-mono text-xs font-semibold transition ${
                   page === pageNumber
-                    ? "bg-zinc-950 text-white"
-                    : "border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
+                    ? "bg-[#4A2530] text-white"
+                    : "border border-zinc-200 bg-white text-zinc-700 hover:bg-[#f6f3f1]"
                 }`}
               >
                 {pageNumber}
@@ -472,8 +472,8 @@ function ProductLibrary() {
 
             <div className="relative min-h-0 flex-1 bg-zinc-100">
               {previewLoading && (
-                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-zinc-50">
-                  <div className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-200 border-t-indigo-600" />
+                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#faf9f8]">
+                  <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#e5d9d5] border-t-[#4A2530]" />
                   <p className="mt-3 text-xs font-medium text-zinc-500">
                     Loading preview...
                   </p>
@@ -490,7 +490,7 @@ function ProductLibrary() {
                   <button
                     type="button"
                     onClick={closePreview}
-                    className="mt-4 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800"
+                    className="mt-4 rounded-xl bg-[#4A2530] px-4 py-2 text-xs font-semibold text-white hover:bg-[#351923]"
                   >
                     Close
                   </button>

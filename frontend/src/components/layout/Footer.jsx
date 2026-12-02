@@ -205,17 +205,18 @@ function Footer() {
     socialLinks.website;
 
   return (
-    <footer className="border-t border-zinc-200 bg-white">
+    <footer className="border-t border-[#e8e2df] bg-white">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand Column */}
           <div className="sm:col-span-2 lg:col-span-1">
             <Link to="/" className="inline-flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-950 text-xs font-bold text-white">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#4A2530] text-xs font-bold text-white">
                 {(settings.storeName || "D").charAt(0).toUpperCase()}
               </span>
-              <span className="text-lg font-bold tracking-tight text-zinc-950">
+              <span className="text-lg font-bold tracking-tight text-[#241b1d]">
                 {settings.storeName || "DigitalMarket"}
+                <span className="text-[#4A2530]">.</span>
               </span>
             </Link>
 
@@ -227,27 +228,27 @@ function Footer() {
 
           {/* Marketplace Links */}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-900">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8b626b]">
               Marketplace
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-zinc-600">
               <li>
-                <Link to="/products" className="transition hover:text-zinc-950">
+                <Link to="/products" className="transition hover:text-[#4A2530]">
                   All Products
                 </Link>
               </li>
               <li>
-                <Link to="/categories" className="transition hover:text-zinc-950">
+                <Link to="/categories" className="transition hover:text-[#4A2530]">
                   Categories
                 </Link>
               </li>
               <li>
-                <Link to="/cart" className="transition hover:text-zinc-950">
+                <Link to="/cart" className="transition hover:text-[#4A2530]">
                   Shopping Cart
                 </Link>
               </li>
               <li>
-                <Link to="/my-downloads" className="transition hover:text-zinc-950">
+                <Link to="/my-downloads" className="transition hover:text-[#4A2530]">
                   My Downloads
                 </Link>
               </li>
@@ -256,16 +257,16 @@ function Footer() {
 
           {/* Contact */}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-900">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8b626b]">
               Support & Contact
             </h3>
             <div className="mt-4 space-y-3 text-sm text-zinc-600">
               {settings.contactEmail && (
                 <a
                   href={`mailto:${settings.contactEmail}`}
-                  className="flex items-center gap-2 transition hover:text-indigo-600"
+                  className="flex items-center gap-2 transition hover:text-[#4A2530]"
                 >
-                  <Mail size={15} className="shrink-0 text-zinc-400" />
+                  <Mail size={15} className="shrink-0 text-[#8b626b]" />
                   <span className="break-all">{settings.contactEmail}</span>
                 </a>
               )}
@@ -273,9 +274,9 @@ function Footer() {
               {settings.contactPhone && (
                 <a
                   href={`tel:${settings.contactPhone}`}
-                  className="flex items-center gap-2 transition hover:text-indigo-600"
+                  className="flex items-center gap-2 transition hover:text-[#4A2530]"
                 >
-                  <Phone size={15} className="shrink-0 text-zinc-400" />
+                  <Phone size={15} className="shrink-0 text-[#8b626b]" />
                   <span>{settings.contactPhone}</span>
                 </a>
               )}
@@ -290,7 +291,7 @@ function Footer() {
 
           {/* Social */}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-900">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8b626b]">
               Connect
             </h3>
             <div className="mt-4 flex flex-col space-y-2.5 text-sm text-zinc-600">
@@ -299,9 +300,9 @@ function Footer() {
                   href={socialLinks.instagram}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 transition hover:text-zinc-950"
+                  className="inline-flex items-center gap-1 transition hover:text-[#4A2530]"
                 >
-                  Instagram <ArrowUpRight size={14} className="text-zinc-400" />
+                  Instagram <ArrowUpRight size={14} className="text-[#8b626b]" />
                 </a>
               )}
 
@@ -310,9 +311,9 @@ function Footer() {
                   href={socialLinks.facebook}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 transition hover:text-zinc-950"
+                  className="inline-flex items-center gap-1 transition hover:text-[#4A2530]"
                 >
-                  Facebook <ArrowUpRight size={14} className="text-zinc-400" />
+                  Facebook <ArrowUpRight size={14} className="text-[#8b626b]" />
                 </a>
               )}
 
@@ -321,9 +322,9 @@ function Footer() {
                   href={socialLinks.twitter}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 transition hover:text-zinc-950"
+                  className="inline-flex items-center gap-1 transition hover:text-[#4A2530]"
                 >
-                  Twitter / X <ArrowUpRight size={14} className="text-zinc-400" />
+                  Twitter / X <ArrowUpRight size={14} className="text-[#8b626b]" />
                 </a>
               )}
 
@@ -332,9 +333,9 @@ function Footer() {
                   href={socialLinks.website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 transition hover:text-zinc-950"
+                  className="inline-flex items-center gap-1 transition hover:text-[#4A2530]"
                 >
-                  Website <ArrowUpRight size={14} className="text-zinc-400" />
+                  Website <ArrowUpRight size={14} className="text-[#8b626b]" />
                 </a>
               )}
 
@@ -346,7 +347,7 @@ function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-zinc-100 pt-6 text-xs text-zinc-400 sm:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[#f0eae7] pt-6 text-xs text-zinc-400 sm:flex-row">
           <p>
             © {new Date().getFullYear()} {settings.storeName || "DigitalMarket"}.
             All rights reserved.

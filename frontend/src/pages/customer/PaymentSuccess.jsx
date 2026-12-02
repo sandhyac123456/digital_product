@@ -87,18 +87,18 @@ const PaymentSuccess = () => {
   const paymentData = location.state;
 
   return (
-    <div className="flex min-h-[75vh] items-center justify-center bg-[#FAFAFA] px-4 py-12">
-      <div className="w-full max-w-lg rounded-2xl border border-zinc-200 bg-white p-7 text-center sm:p-9">
+    <div className="flex min-h-[75vh] items-center justify-center bg-[#faf9f8] px-4 py-12">
+      <div className="w-full max-w-lg rounded-2xl border border-zinc-200/90 bg-white p-7 text-center shadow-2xs sm:p-9">
         {/* Success Indicator */}
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
           <CheckCircle2 size={30} />
         </div>
 
-        <span className="mt-4 inline-block rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+        <span className="mt-4 inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
           Order Confirmed
         </span>
 
-        <h1 className="mt-3 text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
+        <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#241b1d] sm:text-3xl">
           Payment Successful
         </h1>
 
@@ -108,7 +108,7 @@ const PaymentSuccess = () => {
         </p>
 
         {/* Transaction Details */}
-        <div className="mt-6 space-y-3 rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 text-left text-sm">
+        <div className="mt-6 space-y-3 rounded-xl border border-zinc-200/80 bg-[#faf9f8] p-4 text-left text-sm">
           <div className="flex items-center justify-between gap-4">
             <span className="text-zinc-500">Payment ID</span>
             <span className="break-all font-mono text-xs font-medium text-zinc-800">
@@ -124,8 +124,8 @@ const PaymentSuccess = () => {
           </div>
 
           <div className="flex items-center justify-between border-t border-zinc-200 pt-3">
-            <span className="font-semibold text-zinc-900">Amount Paid</span>
-            <span className="text-lg font-extrabold tabular-nums text-zinc-950">
+            <span className="font-semibold text-[#241b1d]">Amount Paid</span>
+            <span className="text-lg font-extrabold tabular-nums text-[#241b1d]">
               ₹{paymentData?.amount || 0}
             </span>
           </div>
@@ -136,7 +136,7 @@ const PaymentSuccess = () => {
           <button
             type="button"
             onClick={() => navigate("/my-downloads")}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#4A2530] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#351923]"
           >
             <Download size={16} />
             Go to My Downloads
@@ -146,7 +146,7 @@ const PaymentSuccess = () => {
             <button
               type="button"
               onClick={() => navigate("/my-orders")}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50"
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-[#e5d9d5] bg-white px-4 py-2.5 text-sm font-medium text-[#241b1d] transition hover:bg-[#f6f3f1]"
             >
               <Package size={15} />
               My Orders
@@ -154,7 +154,7 @@ const PaymentSuccess = () => {
 
             <Link
               to="/products"
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50"
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-[#e5d9d5] bg-white px-4 py-2.5 text-sm font-medium text-[#241b1d] transition hover:bg-[#f6f3f1]"
             >
               Browse More
               <ArrowRight size={15} />

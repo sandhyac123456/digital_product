@@ -750,33 +750,33 @@ function AddProduct({ isSeller = false, onBack }) {
   };
 
 
-  const inputClass = "w-full rounded-lg border border-[#3a3a3a] bg-[#171717] px-3.5 py-3 text-sm text-white placeholder:text-[#737373] outline-none transition focus:border-[#a85580]";
-  const labelClass = "mb-2 block text-xs font-medium text-[#c9c9c9]";
-  const cardClass = "rounded-xl border border-[#303030] bg-[#1b1b1b] p-5 sm:p-6";
+  const inputClass = "w-full rounded-xl border border-zinc-200 bg-[#faf9f8] px-3.5 py-3 text-sm text-[#241b1d] placeholder:text-zinc-400 outline-none transition focus:border-[#4A2530] focus:bg-white focus:ring-2 focus:ring-[#4A2530]/10";
+  const labelClass = "mb-2 block text-xs font-semibold uppercase tracking-wide text-zinc-700";
+  const cardClass = "rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-2xs sm:p-6";
   const goNext = () => setCurrentStep((step) => Math.min(step + 1, steps.length - 1));
   const goBackStep = () => setCurrentStep((step) => Math.max(step - 1, 0));
   const handleBackToProducts = () => (isSeller ? onBack?.() : navigate("/admin/products"));
 
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-0 overflow-x-hidden rounded-xl bg-[#141414] text-white">
+    <div className="mx-auto w-full max-w-[1440px] space-y-0 overflow-x-hidden rounded-2xl border border-zinc-200/90 bg-[#faf9f8] text-[#241b1d] shadow-2xs">
       {/* Header */}
-      <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-[#2b2b2b] bg-[#141414] px-4 py-4 sm:px-6">
+      <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-[#e8e2df] bg-white/95 px-4 py-4 backdrop-blur-md sm:px-6">
         <div className="flex items-center gap-3">
-          <button type="button" onClick={handleBackToProducts} className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#3a3a3a] text-[#aaa] transition hover:bg-[#242424] hover:text-white" aria-label="Back to products">
+          <button type="button" onClick={handleBackToProducts} className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#e5d9d5] bg-white text-zinc-600 transition hover:bg-[#f6f3f1] hover:text-[#4A2530]" aria-label="Back to products">
             <ArrowLeft size={18} />
           </button>
           <div>
-            <h1 className="text-lg font-semibold">New product</h1>
-            <p className="text-xs text-[#8a8a8a]">Download</p>
+            <h1 className="text-lg font-bold text-[#241b1d]">New product</h1>
+            <p className="text-xs font-medium text-[#8b626b]">Download</p>
           </div>
         </div>
         {currentStep < steps.length - 1 ? (
-          <button type="button" onClick={goNext} className="inline-flex items-center gap-2 rounded-lg bg-[#a34e79] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#b65c89]">
+          <button type="button" onClick={goNext} className="inline-flex items-center gap-2 rounded-xl bg-[#4A2530] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#351923]">
             Continue <ArrowRight size={16} />
           </button>
         ) : (
-          <button type="submit" form="add-product-form" disabled={loading} className="inline-flex items-center gap-2 rounded-lg bg-[#a34e79] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#b65c89] disabled:opacity-60">
+          <button type="submit" form="add-product-form" disabled={loading} className="inline-flex items-center gap-2 rounded-xl bg-[#4A2530] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#351923] disabled:opacity-60">
             {loading ? <Loader2 size={16} className="animate-spin" /> : "Create product"} <ArrowRight size={16} />
           </button>
         )}
@@ -784,12 +784,12 @@ function AddProduct({ isSeller = false, onBack }) {
 
 
       <form id="add-product-form" onSubmit={handleSubmit} className="p-4 sm:p-6">
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[180px_minmax(0,1fr)_320px]">
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[190px_minmax(0,1fr)_320px]">
           {/* Step Navigation */}
-          <aside className="flex gap-3 overflow-x-auto pb-2 xl:block xl:overflow-visible">
+          <aside className="flex gap-2 overflow-x-auto pb-2 xl:block xl:space-y-1 xl:overflow-visible">
             {steps.map((step, index) => (
-              <button key={step} type="button" onClick={() => setCurrentStep(index)} className={`flex shrink-0 items-center gap-3 border-l-2 px-3 py-3 text-left text-sm transition xl:w-full ${currentStep === index ? "border-[#a34e79] text-white" : "border-transparent text-[#777] hover:text-[#ccc]"}`}>
-                <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${index < currentStep ? "bg-[#a34e79] text-white" : currentStep === index ? "bg-[#292929] text-white" : "bg-[#222] text-[#777]"}`}>{index < currentStep ? <Check size={12} /> : index + 1}</span>
+              <button key={step} type="button" onClick={() => setCurrentStep(index)} className={`flex shrink-0 items-center gap-3 rounded-xl border-l-2 px-3 py-3 text-left text-sm transition xl:w-full ${currentStep === index ? "border-[#4A2530] bg-white font-semibold text-[#4A2530] shadow-2xs" : "border-transparent font-medium text-zinc-500 hover:bg-white/70 hover:text-[#241b1d]"}`}>
+                <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold ${index < currentStep ? "bg-[#4A2530] text-white" : currentStep === index ? "bg-[#f5efed] text-[#4A2530]" : "bg-zinc-200/80 text-zinc-600"}`}>{index < currentStep ? <Check size={12} /> : index + 1}</span>
                 {step}
               </button>
             ))}
@@ -800,24 +800,24 @@ function AddProduct({ isSeller = false, onBack }) {
           <div className="min-w-0 space-y-5">
             {currentStep === 0 && (
               <section className={cardClass}>
-                <h2 className="mb-5 text-base font-semibold">Basics</h2>
+                <h2 className="mb-5 text-base font-bold text-[#241b1d]">Basics</h2>
                 <div className="space-y-5">
                   <div>
                     <label className={labelClass}>Type</label>
-                    <div className="grid grid-cols-3 overflow-hidden rounded-lg border border-[#3a3a3a] text-xs">
+                    <div className="grid grid-cols-3 overflow-hidden rounded-xl border border-zinc-200 text-xs">
                       {[
                         ["Download", "Download"],
                         ["1:1 call", "1:1 call"],
                         ["Course", "Course"],
-                      ].map(([label]) => <button key={label} type="button" className={`border-r border-[#3a3a3a px-2 py-3 last:border-0 ${label === "Download" ? "bg-[#2b2629] text-white" : "bg-[#171717] text-[#888]"}`}>{label}</button>)}
+                      ].map(([label]) => <button key={label} type="button" className={`border-r border-zinc-200 px-2 py-3 font-medium last:border-0 ${label === "Download" ? "bg-[#f5efed] font-semibold text-[#4A2530]" : "bg-[#faf9f8] text-zinc-500"}`}>{label}</button>)}
                     </div>
                   </div>
                   <div>
-                    <div className="mb-2 flex items-center justify-between gap-2"><label className={labelClass}>Name *</label><span className="text-[11px] text-[#777]">At least 3 characters</span></div>
+                    <div className="mb-2 flex items-center justify-between gap-2"><label className={labelClass}>Name *</label><span className="text-[11px] text-zinc-400">At least 3 characters</span></div>
                     <input name="name" value={formData.name} onChange={handleChange} minLength={3} placeholder="e.g. Monthly Budget Planner" className={inputClass} />
                   </div>
                   <div>
-                    <div className="mb-2 flex items-center justify-between gap-2"><label className={labelClass}>Description *</label><span className="text-[11px] text-[#777]">At least 30 characters</span></div>
+                    <div className="mb-2 flex items-center justify-between gap-2"><label className={labelClass}>Description *</label><span className="text-[11px] text-zinc-400">At least 30 characters</span></div>
                     <textarea name="description" value={formData.description} onChange={handleChange} rows={7} placeholder="What's inside, and how it helps" className={`${inputClass} min-h-[180px] resize-y`} />
                   </div>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -831,11 +831,11 @@ function AddProduct({ isSeller = false, onBack }) {
                     <div>
                       <label className={labelClass}>Tags (optional)</label>
                       <input placeholder="e.g. notion, budgeting" className={inputClass} />
-                      <p className="mt-1 text-right text-[11px] text-[#777]">0/5</p>
+                      <p className="mt-1 text-right text-[11px] text-zinc-400">0/5</p>
                     </div>
                   </div>
-                  <details className="border-t border-[#303030] pt-4">
-                    <summary className="cursor-pointer text-sm text-[#aaa]">Advanced</summary>
+                  <details className="border-t border-zinc-100 pt-4">
+                    <summary className="cursor-pointer text-sm font-medium text-zinc-600 hover:text-[#4A2530]">Advanced</summary>
                     <div className="mt-4">
                       <label className={labelClass}>Product slug</label>
                       <input name="slug" value={formData.slug} onChange={handleChange} className={`${inputClass} font-mono`} />
@@ -848,29 +848,37 @@ function AddProduct({ isSeller = false, onBack }) {
 
             {currentStep === 1 && (
               <section className={cardClass}>
-                <h2 className="mb-5 text-base font-semibold">File & cover</h2>
+                <h2 className="mb-5 text-base font-bold text-[#241b1d]">File &amp; cover</h2>
                 <div className="space-y-6">
                   <div>
                     <label className={labelClass}>Your cover</label>
                     {!coverImage ? (
-                      <label className="flex min-h-52 cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-[#444] bg-[#171717] p-6 text-center hover:border-[#a34e79]">
-                        <ImagePlus size={24} className="mb-3 text-[#aaa]" /><span className="text-sm font-medium">Upload cover image</span><span className="mt-1 text-xs text-[#777]">PNG, JPG, JPEG, WEBP</span>
+                      <label className="flex min-h-52 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#d9c8c4] bg-[#faf9f8] p-6 text-center transition hover:border-[#4A2530] hover:bg-[#f5efed]/40">
+                        <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[#f5efed] text-[#4A2530]">
+                          <ImagePlus size={22} />
+                        </span>
+                        <span className="text-sm font-semibold text-[#241b1d]">Upload cover image</span>
+                        <span className="mt-1 text-xs text-zinc-500">PNG, JPG, JPEG, WEBP</span>
                         <input type="file" accept="image/*" onChange={handleCoverSelect} className="hidden" />
                       </label>
                     ) : (
-                      <div className="relative max-w-md overflow-hidden rounded-lg border border-[#333]">
+                      <div className="relative max-w-md overflow-hidden rounded-xl border border-zinc-200 bg-white">
                         <img src={coverImage.preview} alt="Product cover preview" className="h-56 w-full object-cover" />
-                        <div className="flex items-center justify-between gap-3 border-t border-[#333] bg-[#171717] px-3 py-2"><div className="min-w-0"><p className="truncate text-sm">{coverImage.file.name}</p><p className="text-xs text-[#777]">{formatFileSize(coverImage.file.size)}</p></div><button type="button" onClick={handleRemoveCover} className="rounded-md p-2 text-[#888] hover:bg-[#292929] hover:text-white"><X size={16}/></button></div>
+                        <div className="flex items-center justify-between gap-3 border-t border-zinc-100 bg-[#faf9f8] px-3.5 py-2.5"><div className="min-w-0"><p className="truncate text-sm font-medium text-[#241b1d]">{coverImage.file.name}</p><p className="text-xs text-zinc-500">{formatFileSize(coverImage.file.size)}</p></div><button type="button" onClick={handleRemoveCover} className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-red-50 hover:text-red-600"><X size={16}/></button></div>
                       </div>
                     )}
                   </div>
                   <div>
                     <label className={labelClass}>Digital files / assets</label>
-                    <label className="flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-[#444] bg-[#171717] p-6 text-center hover:border-[#a34e79]">
-                      <FileUp size={24} className="mb-3 text-[#aaa]"/><span className="text-sm font-medium">Upload your files</span><span className="mt-1 text-xs text-[#777]">PDF, ZIP, or image files · Multiple files supported</span>
+                    <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#d9c8c4] bg-[#faf9f8] p-6 text-center transition hover:border-[#4A2530] hover:bg-[#f5efed]/40">
+                      <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[#f5efed] text-[#4A2530]">
+                        <FileUp size={22} />
+                      </span>
+                      <span className="text-sm font-semibold text-[#241b1d]">Upload your files</span>
+                      <span className="mt-1 text-xs text-zinc-500">PDF, ZIP, or image files · Multiple files supported</span>
                       <input type="file" accept=".pdf,.zip,application/pdf,application/zip,image/*" multiple onChange={handleProductMediaSelect} className="hidden" />
                     </label>
-                    {productMediaFiles.length > 0 && <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">{productMediaFiles.map((item, index) => <div key={`${item.file.name}-${index}`} className="relative flex items-center gap-3 rounded-lg border border-[#333] bg-[#171717] p-3">{item.preview ? <img src={item.preview} alt={item.file.name} className="h-12 w-12 rounded object-cover"/> : <div className="flex h-12 w-12 items-center justify-center rounded bg-[#252525] text-[#aaa]">{item.file.name.toLowerCase().endsWith(".pdf") ? <FileText size={22}/> : <Archive size={22}/>}</div>}<div className="min-w-0 flex-1"><p className="truncate text-xs font-medium">{item.file.name}</p><p className="text-[11px] text-[#777]">{formatFileSize(item.file.size)}</p></div><button type="button" onClick={() => handleRemoveProductMedia(index)} className="rounded p-1 text-[#777] hover:text-white"><X size={14}/></button></div>)}</div>}
+                    {productMediaFiles.length > 0 && <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">{productMediaFiles.map((item, index) => <div key={`${item.file.name}-${index}`} className="relative flex items-center gap-3 rounded-xl border border-zinc-200 bg-[#faf9f8] p-3">{item.preview ? <img src={item.preview} alt={item.file.name} className="h-12 w-12 rounded-lg object-cover"/> : <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#f5efed] text-[#4A2530]">{item.file.name.toLowerCase().endsWith(".pdf") ? <FileText size={22}/> : <Archive size={22}/>}</div>}<div className="min-w-0 flex-1"><p className="truncate text-xs font-semibold text-[#241b1d]">{item.file.name}</p><p className="text-[11px] text-zinc-500">{formatFileSize(item.file.size)}</p></div><button type="button" onClick={() => handleRemoveProductMedia(index)} className="rounded-lg p-1 text-zinc-400 transition hover:bg-red-50 hover:text-red-600"><X size={14}/></button></div>)}</div>}
                   </div>
                 </div>
               </section>
@@ -879,10 +887,10 @@ function AddProduct({ isSeller = false, onBack }) {
 
             {currentStep === 2 && (
               <section className={cardClass}>
-                <h2 className="mb-5 text-base font-semibold">Price</h2>
+                <h2 className="mb-5 text-base font-bold text-[#241b1d]">Price</h2>
                 <div className="max-w-sm">
                   <label className={labelClass}>Price (INR / ₹) *</label>
-                  <div className="flex overflow-hidden rounded-lg border border-[#3a3a3a] bg-[#171717]"><span className="flex items-center border-r border-[#3a3a3a] px-4 text-[#888]">₹</span><input type="number" name="price" min="0" step="0.01" value={formData.price} onChange={handleChange} placeholder="0.00" className="w-full bg-transparent px-4 py-3 text-white outline-none"/></div>
+                  <div className="flex overflow-hidden rounded-xl border border-zinc-200 bg-[#faf9f8] transition focus-within:border-[#4A2530] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#4A2530]/10"><span className="flex items-center border-r border-zinc-200 px-4 font-semibold text-[#4A2530]">₹</span><input type="number" name="price" min="0" step="0.01" value={formData.price} onChange={handleChange} placeholder="0.00" className="w-full bg-transparent px-4 py-3 text-sm text-[#241b1d] outline-none"/></div>
                 </div>
               </section>
             )}
@@ -890,12 +898,12 @@ function AddProduct({ isSeller = false, onBack }) {
 
             {currentStep === 3 && (
               <section className={cardClass}>
-                <h2 className="mb-5 text-base font-semibold">Page details</h2>
+                <h2 className="mb-5 text-base font-bold text-[#241b1d]">Page details</h2>
                 <div className="space-y-5">
-                  <div><label className={labelClass}>Product URL / Slug</label><input name="slug" value={formData.slug} onChange={handleChange} placeholder="product-url" className={`${inputClass} font-mono`}/><p className="mt-1 text-xs text-[#777]">This is generated from your product name. You can edit it.</p></div>
+                  <div><label className={labelClass}>Product URL / Slug</label><input name="slug" value={formData.slug} onChange={handleChange} placeholder="product-url" className={`${inputClass} font-mono`}/><p className="mt-1 text-xs text-zinc-500">This is generated from your product name. You can edit it.</p></div>
                   <div><label className={labelClass}>Publication status</label><select name="status" value={formData.status} onChange={handleChange} className={inputClass}><option value="draft">Draft</option><option value="published">Published</option></select></div>
-                  <label className="flex items-center justify-between rounded-lg border border-[#333] bg-[#171717] p-4"><div><p className="text-sm font-medium">Active listing</p><p className="text-xs text-[#777]">Show product in catalog</p></div><input type="checkbox" checked={formData.isActive} onChange={(e) => setFormData((prev) => ({...prev, isActive: e.target.checked}))} className="h-4 w-4 accent-[#a34e79]"/></label>
-                  <div><label className={labelClass}>Maximum downloads per buyer</label><input type="number" min="1" name="maxDownloads" value={formData.maxDownloads} onChange={handleChange} className={inputClass}/><p className="mt-1 text-xs text-[#777]">Maximum allowed downloads per purchased digital order.</p></div>
+                  <label className="flex cursor-pointer items-center justify-between rounded-xl border border-zinc-200 bg-[#faf9f8] p-4"><div><p className="text-sm font-semibold text-[#241b1d]">Active listing</p><p className="text-xs text-zinc-500">Show product in catalog</p></div><input type="checkbox" checked={formData.isActive} onChange={(e) => setFormData((prev) => ({...prev, isActive: e.target.checked}))} className="h-4 w-4 accent-[#4A2530]"/></label>
+                  <div><label className={labelClass}>Maximum downloads per buyer</label><input type="number" min="1" name="maxDownloads" value={formData.maxDownloads} onChange={handleChange} className={inputClass}/><p className="mt-1 text-xs text-zinc-500">Maximum allowed downloads per purchased digital order.</p></div>
                 </div>
               </section>
             )}
@@ -903,14 +911,14 @@ function AddProduct({ isSeller = false, onBack }) {
 
             {currentStep === 4 && (
               <section className={cardClass}>
-                <h2 className="mb-5 text-base font-semibold">Review your product</h2>
+                <h2 className="mb-5 text-base font-bold text-[#241b1d]">Review your product</h2>
                 <div className="space-y-3 text-sm">
-                  <div className="flex justify-between gap-4 border-b border-[#303030] py-3"><span className="text-[#888]">Name</span><span className="text-right">{formData.name || "—"}</span></div>
-                  <div className="flex justify-between gap-4 border-b border-[#303030] py-3"><span className="text-[#888]">Category</span><span className="text-right">{categories.find((c) => c._id === formData.category)?.name || "—"}</span></div>
-                  <div className="flex justify-between gap-4 border-b border-[#303030] py-3"><span className="text-[#888]">Price</span><span className="text-right">₹{formData.price || "0"}</span></div>
-                  <div className="flex justify-between gap-4 border-b border-[#303030] py-3"><span className="text-[#888]">Cover</span><span className="text-right">{coverImage?.file.name || "Not uploaded"}</span></div>
-                  <div className="flex justify-between gap-4 border-b border-[#303030] py-3"><span className="text-[#888]">Digital files</span><span className="text-right">{productMediaFiles.length} file(s)</span></div>
-                  <div className="flex justify-between gap-4 py-3"><span className="text-[#888]">Status</span><span className="capitalize text-right">{formData.status}</span></div>
+                  <div className="flex justify-between gap-4 border-b border-zinc-100 py-3"><span className="text-zinc-500">Name</span><span className="text-right font-semibold text-[#241b1d]">{formData.name || "—"}</span></div>
+                  <div className="flex justify-between gap-4 border-b border-zinc-100 py-3"><span className="text-zinc-500">Category</span><span className="text-right font-semibold text-[#241b1d]">{categories.find((c) => c._id === formData.category)?.name || "—"}</span></div>
+                  <div className="flex justify-between gap-4 border-b border-zinc-100 py-3"><span className="text-zinc-500">Price</span><span className="text-right font-bold text-[#4A2530]">₹{formData.price || "0"}</span></div>
+                  <div className="flex justify-between gap-4 border-b border-zinc-100 py-3"><span className="text-zinc-500">Cover</span><span className="text-right font-medium text-zinc-700">{coverImage?.file.name || "Not uploaded"}</span></div>
+                  <div className="flex justify-between gap-4 border-b border-zinc-100 py-3"><span className="text-zinc-500">Digital files</span><span className="text-right font-medium text-zinc-700">{productMediaFiles.length} file(s)</span></div>
+                  <div className="flex justify-between gap-4 py-3"><span className="text-zinc-500">Status</span><span className="text-right font-semibold capitalize text-[#241b1d]">{formData.status}</span></div>
                 </div>
               </section>
             )}
@@ -918,28 +926,28 @@ function AddProduct({ isSeller = false, onBack }) {
 
             {/* Step controls */}
             <div className="flex items-center justify-between gap-3">
-              <button type="button" onClick={currentStep === 0 ? handleBackToProducts : goBackStep} className="inline-flex items-center gap-2 rounded-lg border border-[#3a3a3a] px-4 py-2.5 text-sm text-[#bbb] hover:bg-[#222] hover:text-white"><ArrowLeft size={15}/>{currentStep === 0 ? "Back to products" : "Back"}</button>
-              {currentStep < steps.length - 1 ? <button type="button" onClick={goNext} className="inline-flex items-center gap-2 rounded-lg bg-[#a34e79] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#b65c89]">Continue <ArrowRight size={16}/></button> : <button type="submit" disabled={loading} className="inline-flex items-center gap-2 rounded-lg bg-[#a34e79] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{loading ? <Loader2 size={16} className="animate-spin"/> : "Create product"}<Check size={16}/></button>}
+              <button type="button" onClick={currentStep === 0 ? handleBackToProducts : goBackStep} className="inline-flex items-center gap-2 rounded-xl border border-[#e5d9d5] bg-white px-4 py-2.5 text-sm font-medium text-[#241b1d] transition hover:bg-[#f6f3f1]"><ArrowLeft size={15}/>{currentStep === 0 ? "Back to products" : "Back"}</button>
+              {currentStep < steps.length - 1 ? <button type="button" onClick={goNext} className="inline-flex items-center gap-2 rounded-xl bg-[#4A2530] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#351923]">Continue <ArrowRight size={16}/></button> : <button type="submit" disabled={loading} className="inline-flex items-center gap-2 rounded-xl bg-[#4A2530] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#351923] disabled:opacity-60">{loading ? <Loader2 size={16} className="animate-spin"/> : "Create product"}<Check size={16}/></button>}
             </div>
           </div>
 
 
           {/* Preview panel */}
           <aside className="min-w-0 space-y-3 xl:sticky xl:top-24 xl:self-start">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#aaa]">
-              <div className="flex items-center gap-2"><Eye size={15}/> Preview</div>
-              <div className="inline-flex rounded-lg border border-[#333] bg-[#1a1a1a] p-1">
-                {[["Product page", Eye], ["Store card", LayoutGrid]].map(([tab, Icon]) => <button key={tab} type="button" onClick={() => setPreviewTab(tab)} className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 ${previewTab === tab ? "bg-[#303030] text-white" : "text-[#777] hover:text-white"}`}><Icon size={13}/>{tab}</button>)}
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-zinc-500">
+              <div className="flex items-center gap-2 text-[#8b626b]"><Eye size={15}/> Preview</div>
+              <div className="inline-flex rounded-xl border border-zinc-200 bg-white p-1">
+                {[["Product page", Eye], ["Store card", LayoutGrid]].map(([tab, Icon]) => <button key={tab} type="button" onClick={() => setPreviewTab(tab)} className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${previewTab === tab ? "bg-[#f5efed] font-semibold text-[#4A2530]" : "text-zinc-500 hover:text-[#241b1d]"}`}><Icon size={13}/>{tab}</button>)}
               </div>
             </div>
-            <div className="overflow-hidden rounded-xl border border-[#333] bg-[#1b1b1b]">
+            <div className="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-2xs">
               {previewTab === "Product page" ? (
                 <div className="overflow-hidden">
-                  <div className="flex min-h-[210px] items-center justify-center bg-[#222]">{coverImage?.preview ? <img src={coverImage.preview} alt="Cover preview" className="h-[210px] w-full object-cover"/> : <div className="text-center text-xs text-[#777]"><ImagePlus size={18} className="mx-auto mb-2"/>Your cover</div>}</div>
-                  <div className="space-y-3 p-4"><h3 className="break-words text-base font-semibold">{formData.name || "Your product name"}</h3><p className="text-xs text-[#888]">by seller</p><p className="line-clamp-3 whitespace-pre-wrap text-xs text-[#aaa]">{formData.description || "Your product description will appear here."}</p><p className="text-base font-semibold">{formData.price ? `₹${formData.price}` : "Price"}</p><button type="button" className="w-full rounded-lg bg-[#a34e79] py-3 text-sm font-semibold text-white">Buy now</button></div>
+                  <div className="flex min-h-[210px] items-center justify-center bg-[#f6f3f1]">{coverImage?.preview ? <img src={coverImage.preview} alt="Cover preview" className="h-[210px] w-full object-cover"/> : <div className="text-center text-xs text-zinc-400"><ImagePlus size={18} className="mx-auto mb-2 text-[#8b626b]"/>Your cover</div>}</div>
+                  <div className="space-y-3 p-4"><h3 className="break-words text-base font-bold text-[#241b1d]">{formData.name || "Your product name"}</h3><p className="text-xs text-[#8b626b]">by seller</p><p className="line-clamp-3 whitespace-pre-wrap text-xs leading-relaxed text-zinc-500">{formData.description || "Your product description will appear here."}</p><p className="text-base font-bold text-[#241b1d]">{formData.price ? `₹${formData.price}` : "Price"}</p><button type="button" className="w-full rounded-xl bg-[#4A2530] py-3 text-sm font-semibold text-white">Buy now</button></div>
                 </div>
               ) : (
-                <div className="p-3"><div className="overflow-hidden rounded-lg border border-[#333] bg-[#202020]"><div className="flex min-h-[160px] items-center justify-center bg-[#292929]">{coverImage?.preview ? <img src={coverImage.preview} alt="Store card preview" className="h-40 w-full object-cover"/> : <ImagePlus size={20} className="text-[#777]"/>}</div><div className="space-y-2 p-3"><p className="line-clamp-2 text-sm font-semibold">{formData.name || "Your product name"}</p><p className="text-xs text-[#777]">{categories.find((c) => c._id === formData.category)?.name || "Category"}</p><p className="text-sm font-semibold">{formData.price ? `₹${formData.price}` : "Price"}</p></div></div></div>
+                <div className="p-3"><div className="overflow-hidden rounded-xl border border-zinc-200 bg-[#faf9f8]"><div className="flex min-h-[160px] items-center justify-center bg-[#f6f3f1]">{coverImage?.preview ? <img src={coverImage.preview} alt="Store card preview" className="h-40 w-full object-cover"/> : <ImagePlus size={20} className="text-[#8b626b]"/>}</div><div className="space-y-2 bg-white p-3.5"><p className="line-clamp-2 text-sm font-bold text-[#241b1d]">{formData.name || "Your product name"}</p><p className="text-xs text-[#8b626b]">{categories.find((c) => c._id === formData.category)?.name || "Category"}</p><p className="text-sm font-bold text-[#241b1d]">{formData.price ? `₹${formData.price}` : "Price"}</p></div></div></div>
               )}
             </div>
           </aside>

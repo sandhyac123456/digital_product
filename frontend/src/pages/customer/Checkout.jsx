@@ -206,11 +206,11 @@ const authLoading = useAuthStore((state) => state.loading);
 
   if (authLoading) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#FAFAFA]">
+    <div className="flex min-h-screen items-center justify-center bg-[#faf9f8]">
       <div className="flex flex-col items-center gap-3">
         <Loader2
           size={32}
-          className="animate-spin text-zinc-700"
+          className="animate-spin text-[#4A2530]"
         />
         <p className="text-sm text-zinc-600">
           Verifying your account...
@@ -225,11 +225,11 @@ const authLoading = useAuthStore((state) => state.loading);
       {paymentVerifying && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 px-4 backdrop-blur-xs">
           <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-8 text-center shadow-xl">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#f5efed] text-[#4A2530]">
               <Loader2 size={26} className="animate-spin" />
             </div>
 
-            <h2 className="mt-5 text-xl font-bold text-zinc-950">
+            <h2 className="mt-5 text-xl font-bold text-[#241b1d]">
               Verifying Payment
             </h2>
 
@@ -245,18 +245,18 @@ const authLoading = useAuthStore((state) => state.loading);
         </div>
       )}
 
-      <div className="min-h-screen bg-[#FAFAFA]">
+      <div className="min-h-screen bg-[#faf9f8]">
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
           <Link
             to="/cart"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 transition hover:text-zinc-950"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 transition hover:text-[#4A2530]"
           >
             <ArrowLeft size={16} />
             Back to Cart
           </Link>
 
           <div className="mt-4 mb-8">
-            <h1 className="text-3xl font-bold tracking-tight text-zinc-950">
+            <h1 className="text-3xl font-bold tracking-tight text-[#241b1d]">
               Checkout
             </h1>
             <p className="mt-1 text-sm text-zinc-500">
@@ -265,8 +265,8 @@ const authLoading = useAuthStore((state) => state.loading);
           </div>
 
           {cartItems.length === 0 ? (
-            <div className="rounded-2xl border border-zinc-200 bg-white p-10 text-center">
-              <h2 className="text-lg font-semibold text-zinc-900">
+            <div className="rounded-2xl border border-zinc-200/90 bg-white p-10 text-center">
+              <h2 className="text-lg font-semibold text-[#241b1d]">
                 Your cart is empty
               </h2>
               <p className="mt-1.5 text-sm text-zinc-500">
@@ -274,7 +274,7 @@ const authLoading = useAuthStore((state) => state.loading);
               </p>
               <Link
                 to="/products"
-                className="mt-5 inline-flex rounded-xl bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-800"
+                className="mt-5 inline-flex rounded-xl bg-[#4A2530] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#351923]"
               >
                 Browse Products
               </Link>
@@ -284,7 +284,7 @@ const authLoading = useAuthStore((state) => state.loading);
               <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
                 {/* Customer Details Form */}
                 <div className="rounded-2xl border border-zinc-200/90 bg-white p-6 sm:p-7 lg:col-span-7">
-                  <h2 className="text-lg font-bold text-zinc-950">
+                  <h2 className="text-lg font-bold text-[#241b1d]">
                     Billing &amp; Delivery Details
                   </h2>
                   <p className="mt-1 text-xs text-zinc-500">
@@ -302,7 +302,7 @@ const authLoading = useAuthStore((state) => state.loading);
                         value={customerDetails.fullName}
                         onChange={handleChange}
                         placeholder="Enter your full name"
-                        className="h-11 w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-4 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600/15"
+                        className="h-11 w-full rounded-xl border border-zinc-200 bg-[#faf9f8] px-4 text-sm text-[#241b1d] placeholder-zinc-400 outline-none transition focus:border-[#4A2530] focus:bg-white focus:ring-2 focus:ring-[#4A2530]/10"
                         required
                       />
                     </div>
@@ -317,7 +317,7 @@ const authLoading = useAuthStore((state) => state.loading);
                         value={customerDetails.email}
                         onChange={handleChange}
                         placeholder="you@example.com"
-                        className="h-11 w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-4 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600/15"
+                        className="h-11 w-full rounded-xl border border-zinc-200 bg-[#faf9f8] px-4 text-sm text-[#241b1d] placeholder-zinc-400 outline-none transition focus:border-[#4A2530] focus:bg-white focus:ring-2 focus:ring-[#4A2530]/10"
                         required
                       />
                     </div>
@@ -333,7 +333,7 @@ const authLoading = useAuthStore((state) => state.loading);
                         onChange={handleChange}
                         placeholder="10-digit mobile number"
                         maxLength={10}
-                        className="h-11 w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-4 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600/15"
+                        className="h-11 w-full rounded-xl border border-zinc-200 bg-[#faf9f8] px-4 text-sm text-[#241b1d] placeholder-zinc-400 outline-none transition focus:border-[#4A2530] focus:bg-white focus:ring-2 focus:ring-[#4A2530]/10"
                         required
                       />
                     </div>
@@ -342,7 +342,7 @@ const authLoading = useAuthStore((state) => state.loading);
 
                 {/* Order Summary */}
                 <div className="rounded-2xl border border-zinc-200/90 bg-white p-6 sm:p-7 lg:col-span-5">
-                  <h2 className="text-lg font-bold text-zinc-950">
+                  <h2 className="text-lg font-bold text-[#241b1d]">
                     Order Summary
                   </h2>
 
@@ -353,7 +353,7 @@ const authLoading = useAuthStore((state) => state.loading);
                         className="flex items-start justify-between gap-4 py-3.5 first:pt-0"
                       >
                         <div className="min-w-0">
-                          <h3 className="truncate text-sm font-semibold text-zinc-900">
+                          <h3 className="truncate text-sm font-semibold text-[#241b1d]">
                             {item.title || item.name}
                           </h3>
                           <p className="mt-0.5 text-xs text-zinc-500">
@@ -361,7 +361,7 @@ const authLoading = useAuthStore((state) => state.loading);
                           </p>
                         </div>
 
-                        <p className="shrink-0 text-sm font-bold tabular-nums text-zinc-950">
+                        <p className="shrink-0 text-sm font-bold tabular-nums text-[#241b1d]">
                           ₹{item.price * item.quantity}
                         </p>
                       </div>
@@ -373,7 +373,7 @@ const authLoading = useAuthStore((state) => state.loading);
                       <span className="text-sm font-semibold text-zinc-700">
                         Total Amount
                       </span>
-                      <span className="text-2xl font-extrabold tabular-nums text-zinc-950">
+                      <span className="text-2xl font-extrabold tabular-nums text-[#241b1d]">
                         ₹{totalPrice}
                       </span>
                     </div>
@@ -382,7 +382,7 @@ const authLoading = useAuthStore((state) => state.loading);
                   <button
                     type="submit"
                     disabled={loading}
-                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-950 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#4A2530] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[#351923] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {loading ? (
                       <>

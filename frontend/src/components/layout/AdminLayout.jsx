@@ -87,19 +87,19 @@ function AdminLayout() {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-zinc-900">
+    <div className="min-h-screen bg-[#faf9f8] text-[#241b1d]">
       {/* Mobile Header */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-zinc-200/90 bg-white/95 px-4 backdrop-blur-md lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#e8e2df] bg-white/95 px-4 backdrop-blur-md lg:hidden">
         <button
           type="button"
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-700 transition hover:bg-zinc-50 hover:text-zinc-950"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#e5d9d5] bg-white text-zinc-700 transition hover:bg-[#f6f3f1] hover:text-[#4A2530]"
           aria-label="Toggle sidebar"
         >
           {sidebarOpen ? <X size={18} /> : <Menu size={18} />}
         </button>
 
-        <span className="text-sm font-bold tracking-tight text-zinc-950">
+        <span className="text-sm font-bold tracking-tight text-[#241b1d]">
           Admin Console
         </span>
 

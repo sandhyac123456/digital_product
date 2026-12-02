@@ -561,25 +561,25 @@ function MyDownloads() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA]">
+    <div className="min-h-screen bg-[#faf9f8]">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
         {/* Header */}
         <div className="mb-8">
           <Link
             to="/customer/myaccount"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 transition hover:text-zinc-950"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 transition hover:text-[#4A2530]"
           >
             <ArrowLeft size={16} />
             Back to Account
           </Link>
 
           <div className="mt-4">
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e5d9d5] bg-[#f5efed] px-3 py-1 text-xs font-semibold text-[#4A2530]">
               <FolderDown size={13} />
               Digital Library
             </span>
 
-            <h1 className="mt-2.5 text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl">
+            <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#241b1d] sm:text-4xl">
               My Downloads
             </h1>
 
@@ -593,8 +593,8 @@ function MyDownloads() {
         {/* Single Summary Card: Purchased Products */}
         {!loading && !error && (
           <div className="mb-8">
-            <div className="inline-flex items-center gap-4 rounded-2xl border border-zinc-200 bg-white px-6 py-5">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+            <div className="inline-flex items-center gap-4 rounded-2xl border border-zinc-200/90 bg-white px-6 py-5">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f5efed] text-[#4A2530]">
                 <FolderDown size={20} />
               </div>
 
@@ -602,7 +602,7 @@ function MyDownloads() {
                 <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
                   Purchased Products
                 </p>
-                <h2 className="mt-0.5 text-2xl font-extrabold tabular-nums text-zinc-950">
+                <h2 className="mt-0.5 text-2xl font-extrabold tabular-nums text-[#241b1d]">
                   {totalProducts}
                 </h2>
               </div>
@@ -614,7 +614,7 @@ function MyDownloads() {
         <div className="rounded-2xl border border-zinc-200/90 bg-white p-5 sm:p-7">
           <div className="flex flex-col gap-3 border-b border-zinc-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-lg font-bold text-zinc-950">
+              <h2 className="text-lg font-bold text-[#241b1d]">
                 Your Download Library
               </h2>
               <p className="mt-0.5 text-xs text-zinc-500 sm:text-sm">
@@ -631,7 +631,7 @@ function MyDownloads() {
           {/* Loading */}
           {loading && (
             <div className="flex flex-col items-center justify-center py-20">
-              <Loader2 size={28} className="animate-spin text-indigo-600" />
+              <Loader2 size={28} className="animate-spin text-[#4A2530]" />
               <p className="mt-3 text-sm text-zinc-500">
                 Loading your digital library...
               </p>
@@ -644,7 +644,7 @@ function MyDownloads() {
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
                 <AlertTriangle size={22} />
               </div>
-              <h3 className="mt-3 text-base font-semibold text-zinc-900">
+              <h3 className="mt-3 text-base font-semibold text-[#241b1d]">
                 Unable to load downloads
               </h3>
               <p className="mt-1 text-sm text-red-600">{error}</p>
@@ -654,11 +654,11 @@ function MyDownloads() {
           {/* Empty State */}
           {!loading && !error && downloads.length === 0 && (
             <div className="py-16 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-zinc-200 bg-zinc-50 text-zinc-600">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#e5d9d5] bg-[#f5efed] text-[#4A2530]">
                 <FolderDown size={26} />
               </div>
 
-              <h3 className="mt-4 text-base font-semibold text-zinc-950">
+              <h3 className="mt-4 text-base font-semibold text-[#241b1d]">
                 Your library is empty
               </h3>
 
@@ -669,7 +669,7 @@ function MyDownloads() {
 
               <Link
                 to="/products"
-                className="mt-6 inline-flex items-center justify-center rounded-xl bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-800"
+                className="mt-6 inline-flex items-center justify-center rounded-xl bg-[#4A2530] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#351923]"
               >
                 Explore Products
               </Link>
@@ -701,11 +701,11 @@ function MyDownloads() {
                 return (
                   <div
                     key={item._id}
-                    className="flex flex-col justify-between overflow-hidden rounded-xl border border-zinc-200/90 bg-white transition hover:border-zinc-300"
+                    className="flex flex-col justify-between overflow-hidden rounded-xl border border-zinc-200/90 bg-white transition hover:border-[#c7aab0]"
                   >
                     {/* Top Info */}
                     <div className="flex gap-4 p-4 sm:p-5">
-                      <div className="h-20 w-24 shrink-0 overflow-hidden rounded-lg bg-zinc-100 sm:h-24 sm:w-28">
+                      <div className="h-20 w-24 shrink-0 overflow-hidden rounded-lg bg-[#f6f3f1] sm:h-24 sm:w-28">
                         {productImg ? (
                           <img
                             src={productImg}
@@ -713,14 +713,14 @@ function MyDownloads() {
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center text-zinc-400">
+                          <div className="flex h-full w-full items-center justify-center text-[#8b626b]">
                             <FolderDown size={22} />
                           </div>
                         )}
                       </div>
 
                       <div className="min-w-0 flex-1">
-                        <h3 className="line-clamp-1 text-base font-semibold text-zinc-950">
+                        <h3 className="line-clamp-1 text-base font-semibold text-[#241b1d]">
                           {product.name}
                         </h3>
 
@@ -743,11 +743,11 @@ function MyDownloads() {
                     </div>
 
                     {/* Stats & Action */}
-                    <div className="border-t border-zinc-100 bg-zinc-50/70 p-4 sm:px-5">
+                    <div className="border-t border-zinc-100 bg-[#faf9f8] p-4 sm:px-5">
                       <div className="grid grid-cols-2 gap-3 text-xs">
                         <div className="rounded-lg border border-zinc-200/70 bg-white px-3 py-2">
                           <p className="text-zinc-500">Downloads Used</p>
-                          <p className="mt-0.5 text-sm font-bold tabular-nums text-zinc-950">
+                          <p className="mt-0.5 text-sm font-bold tabular-nums text-[#241b1d]">
                             {item.totalDownloads} / {item.maxDownloads}
                           </p>
                         </div>
@@ -768,9 +768,9 @@ function MyDownloads() {
                             {item.totalDownloads}/{item.maxDownloads}
                           </span>
                         </div>
-                        <div className="h-1.5 overflow-hidden rounded-full bg-zinc-200">
+                        <div className="h-1.5 overflow-hidden rounded-full bg-[#f5efed]">
                           <div
-                            className="h-full rounded-full bg-indigo-600 transition-all duration-300"
+                            className="h-full rounded-full bg-[#4A2530] transition-all duration-300"
                             style={{ width: `${progressPercent}%` }}
                           />
                         </div>
@@ -789,8 +789,8 @@ function MyDownloads() {
                           !item.isAvailable
                             ? "cursor-not-allowed bg-zinc-300 text-zinc-600"
                             : downloadingId === item._id
-                            ? "cursor-not-allowed bg-indigo-400"
-                            : "bg-indigo-600 hover:bg-indigo-700"
+                            ? "cursor-not-allowed bg-[#8b626b]"
+                            : "bg-[#4A2530] hover:bg-[#351923]"
                         }`}
                       >
                         {downloadingId === item._id ? (

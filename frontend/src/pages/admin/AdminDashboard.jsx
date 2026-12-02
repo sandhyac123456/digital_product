@@ -60,7 +60,7 @@ function AdminDashboard() {
       value: dashboardData?.totalOrders ?? 0,
       subtitle: "All placed orders",
       icon: ShoppingBag,
-      badge: "bg-indigo-50 text-indigo-700",
+      badge: "bg-[#f5efed] text-[#4A2530]",
     },
     {
       title: "Total Products",
@@ -98,7 +98,7 @@ function AdminDashboard() {
       value: dashboardData?.paidOrders ?? 0,
       description: "Payment confirmed",
       icon: CheckCircle2,
-      badge: "bg-indigo-50 text-indigo-700",
+      badge: "bg-[#f5efed] text-[#4A2530]",
     },
   ];
 
@@ -110,7 +110,7 @@ function AdminDashboard() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-[#241b1d] sm:text-3xl">
             Dashboard Overview
           </h1>
           <p className="mt-1 text-sm text-zinc-500">
@@ -123,7 +123,7 @@ function AdminDashboard() {
             type="button"
             onClick={fetchDashboard}
             disabled={loading}
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 hover:text-zinc-950 disabled:opacity-50"
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#e5d9d5] bg-white px-4 text-sm font-medium text-[#241b1d] transition hover:bg-[#f6f3f1] disabled:opacity-50"
           >
             <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
             {loading ? "Refreshing..." : "Refresh"}
@@ -131,7 +131,7 @@ function AdminDashboard() {
 
           <Link
             to="/admin/products/add"
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800"
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#4A2530] px-4 text-sm font-semibold text-white transition hover:bg-[#351923]"
           >
             <Plus size={16} />
             Add Product
@@ -142,7 +142,7 @@ function AdminDashboard() {
       {/* Loading */}
       {loading && (
         <div className="rounded-2xl border border-zinc-200/90 bg-white p-10 text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-zinc-200 border-t-indigo-600" />
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#e5d9d5] border-t-[#4A2530]" />
           <p className="mt-3 text-sm font-medium text-zinc-500">
             Loading dashboard metrics...
           </p>
@@ -248,7 +248,7 @@ function AdminDashboard() {
 
                 <Link
                   to="/admin/orders"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#4A2530] hover:text-[#351923]"
                 >
                   View All
                   <ArrowRight size={14} />
@@ -327,7 +327,7 @@ function AdminDashboard() {
                                   ? "bg-emerald-50 text-emerald-700"
                                   : order.orderStatus === "cancelled"
                                   ? "bg-red-50 text-red-700"
-                                  : "bg-indigo-50 text-indigo-700"
+                                  : "bg-[#f5efed] text-[#4A2530]"
                               }`}
                             >
                               {order.orderStatus}

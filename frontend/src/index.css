@@ -3,8 +3,8 @@
 @layer base {
   body {
     font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #fafafa;
-    color: #09090b;
+    background-color: #faf9f8;
+    color: #241b1d;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -12,6 +12,11 @@
   h1, h2, h3, h4 {
     font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
     letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background-color: #f5efed;
+    color: #4A2530;
   }
 }
 
@@ -26,11 +31,13 @@
 }
 
 /* Hide scrollbar but keep scrolling enabled */
-.seller-sidebar-scroll {
+.seller-sidebar-scroll,
+.seller-main-scroll {
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE and Edge */
 }
 
-.seller-sidebar-scroll::-webkit-scrollbar {
+.seller-sidebar-scroll::-webkit-scrollbar,
+.seller-main-scroll::-webkit-scrollbar {
   display: none; /* Chrome, Safari, Edge */
 }

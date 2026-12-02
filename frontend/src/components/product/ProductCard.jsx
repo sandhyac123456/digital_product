@@ -81,10 +81,10 @@ function ProductCard({ product }) {
   return (
     <Link
       to={`/products/${product._id}`}
-      className="group flex flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white transition-all duration-200 hover:border-zinc-300 hover:shadow-md"
+      className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200/90 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#c7aab0] hover:shadow-md"
     >
       {/* Thumbnail */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-100">
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#f6f3f1]">
         <img
           src={productImage}
           alt={product.name}
@@ -93,7 +93,7 @@ function ProductCard({ product }) {
         />
 
         {categoryName && (
-          <span className="absolute left-3 top-3 rounded-md border border-zinc-200/80 bg-white/95 px-2.5 py-1 text-[11px] font-medium text-zinc-700 backdrop-blur-sm">
+          <span className="absolute left-3 top-3 rounded-lg border border-[#e5d9d5] bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#4A2530] backdrop-blur-sm">
             {categoryName}
           </span>
         )}
@@ -102,7 +102,7 @@ function ProductCard({ product }) {
       {/* Content */}
       <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
         <div>
-          <h3 className="line-clamp-1 text-base font-semibold text-zinc-950 transition-colors group-hover:text-indigo-600">
+          <h3 className="line-clamp-1 text-base font-semibold text-[#241b1d] transition-colors group-hover:text-[#4A2530]">
             {product.name}
           </h3>
 
@@ -117,12 +117,12 @@ function ProductCard({ product }) {
             <span className="text-[11px] font-medium uppercase tracking-wide text-zinc-400">
               Price
             </span>
-            <p className="text-lg font-bold tabular-nums text-zinc-950">
+            <p className="text-lg font-bold tabular-nums text-[#241b1d]">
               ₹{product.price}
             </p>
           </div>
 
-          <span className="inline-flex items-center gap-1 rounded-lg bg-zinc-950 px-3 py-1.5 text-xs font-medium text-white transition-colors group-hover:bg-indigo-600">
+          <span className="inline-flex items-center gap-1 rounded-xl bg-[#4A2530] px-3.5 py-2 text-xs font-semibold text-white transition-colors group-hover:bg-[#351923]">
             View Details
             <ArrowUpRight size={14} />
           </span>
