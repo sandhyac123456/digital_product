@@ -23,7 +23,8 @@ import {
   CheckCircle2,
   Circle,
   Image as ImageIcon,
-  Pencil,ChevronDown, Check 
+  Pencil,ChevronDown, Check, 
+  UserRound
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import SellerProducts from "./SellerProducts";
@@ -64,6 +65,15 @@ const handleCopyStoreLink = async () => {
   } catch (error) {
     console.error("Failed to copy store link:", error);
   }
+};
+
+// ================= VIEW STORE =================
+const handleViewStore = () => {
+  window.open(
+    `${window.location.origin}/${storeSlug}`,
+    "_blank",
+    "noopener,noreferrer"
+  );
 };
 
   const handleMenuClick = (name) => {
@@ -218,6 +228,7 @@ const handleCopyStoreLink = async () => {
           <div className="flex items-center gap-3">
 
             <button
+            onClick={handleViewStore}
               className="hidden sm:flex items-center gap-2
               border border-[#444444] rounded-lg px-3 py-2
               text-sm hover:bg-[#252525]"
@@ -467,15 +478,15 @@ const handleCopyStoreLink = async () => {
                       shadow-xl"
                     >
 
+                      
                       {/* BANNER */}
-                      <div className="h-[100px] bg-gradient-to-r
-                      from-pink-300 via-purple-300 to-orange-200
-                      flex items-center justify-center overflow-hidden">
-                        <ImageIcon
-                          size={35}
-                          className="text-gray-500"
-                        />
-                      </div>
+<div className="h-[100px] overflow-hidden relative">
+  <img
+    src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=80"
+    alt="Store banner"
+    className="w-full h-full object-cover"
+  />
+</div>
 
                       {/* STORE PROFILE */}
                       <div className="px-3 pb-4">
@@ -483,11 +494,11 @@ const handleCopyStoreLink = async () => {
                         <div className="w-11 h-11 rounded-full
                         bg-gray-200 border-2 border-white -mt-5
                         flex items-center justify-center">
-                          <User size={22} className="text-gray-500" />
+                          <UserRound size={22} className="text-gray-500" />
                         </div>
 
                         <h3 className="font-semibold text-sm mt-2">
-                          DigitalStore
+                          {storeName}
                         </h3>
 
                         <div className="border-b border-gray-200 mt-2" />
@@ -502,7 +513,7 @@ const handleCopyStoreLink = async () => {
 
                         {/* MESSAGE BUTTON */}
                         <button
-                          className="w-full mt-3 bg-[#774052]
+                          className="w-full mt-3 bg-[#743b51]
                           text-white rounded-md py-1.5 text-[9px]"
                         >
                           Message

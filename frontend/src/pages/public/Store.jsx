@@ -361,14 +361,14 @@ export default function Store() {
 
             {/* Getvik branding */}
             <a
-              href="https://getvik.com"
+              href="/"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 text-gray-400 hover:text-white transition"
             >
               <span className="text-sm">Powered by</span>
               <span className="text-2xl font-bold tracking-tight">
-                getvik
+                Digital Store
               </span>
               <ExternalLink size={14} />
             </a>
@@ -407,7 +407,7 @@ export default function Store() {
             </div>
 
             <a
-              href="#"
+              href="/seller/dashboard"
               className="text-xs font-medium underline underline-offset-4 hover:text-gray-300 transition"
             >
               Create your own store ↗
