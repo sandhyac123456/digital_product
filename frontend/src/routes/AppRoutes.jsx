@@ -58,10 +58,10 @@ function AppRoutes() {
           <Route path="/create-store" element={<CreateStore />} />
         </Route>
 
-        {/* Seller Dashboard - Seller Only */}
-        <Route element={<ProtectedRoute sellerOnly />}>
-          <Route path="/seller/dashboard" element={<SellerDashboard />} />
-        </Route>
+        {/* Seller Dashboard - Customer + Seller */}
+<Route element={<ProtectedRoute sellerOrCustomer />}>
+  <Route path="/seller/dashboard" element={<SellerDashboard />} />
+</Route>
 
         {/* Seller Profile - Seller Only */}
         <Route element={<ProtectedRoute sellerOnly />}>

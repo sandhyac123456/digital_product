@@ -72,9 +72,7 @@ function Navbar() {
 
 const dashboardPath = roles.includes("admin")
   ? "/admin/dashboard"
-  : roles.includes("seller")
-  ? "/seller/dashboard"
-  : "/customer/myaccount";
+  : "/seller/dashboard";
 
   // Profile path according to user role
 const profilePath = roles.includes("admin")
