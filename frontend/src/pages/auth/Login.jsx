@@ -51,17 +51,30 @@ const Login = () => {
     }));
   };
 
+
 const completeAuthRedirect = (user) => {
+  console.log("LOGIN USER:", user);
+  console.log("LOGIN LOCATION STATE:", location.state);
+
+  // Save logged-in user in Zustand
   setUser(user);
 
-  // Customer checkout se login hua hai
-  if (user.role === "customer" && location.state?.from) {
-    navigate(location.state.from, { replace: true });
-    return;
-  }
+  const from = location.state?.from;
 
-  // Admin/Seller ka existing redirect
-  navigate("/", { replace: true });
+  const redirectPath =
+    typeof from === "string"
+      ? from
+      : from?.pathname
+        ? `${from.pathname}${from.search || ""}${from.hash || ""}`
+        : null;
+console.log("REDIRECT PATH:", redirectPath);
+  // Redirect to the requested page if available
+  if (redirectPath) {
+    navigate(redirectPath, { replace: true });
+  } else {
+    navigate("/", { replace: true });
+  }
+  console.log("Navigating to checkout:", redirectPath);
 };
 
   const handleSubmit = async (e) => {

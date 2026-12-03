@@ -1,4 +1,3 @@
-
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
@@ -6,52 +5,149 @@ const useCartStore = create(
   persist(
     (set, get) => ({
       currentUserId: null,
+
+      // Currently selected store
+      currentStoreId: null,
+
+      // Active cart
       cartItems: [],
+
+      // All carts separated by user and store
       cartsByUser: {},
 
-      // Switch cart according to logged-in user
-      setUserCart: (userId) => {
-        const carts = get().cartsByUser;
+      // Generate unique cart key
+      getCartKey: (userId, storeId) => {
+        return `${userId || "guest"}_${storeId}`;
+      },
 
-        set({
-          currentUserId: userId || null,
-          cartItems: userId ? carts[userId] || [] : [],
-        });
+      // Switch user and store cart
+      setUserCart: (userId, storeId = get().currentStoreId) => {
+  const { cartsByUser, getCartKey } = get();
+
+  const cartKey = getCartKey(userId, storeId);
+  const selectedCart = cartsByUser[cartKey] || [];
+
+  set({
+    currentUserId: userId || null,
+    currentStoreId: storeId,
+    cartItems: selectedCart,
+  });
+},
+
+// Merge guest cart into logged-in user's cart
+mergeGuestCartToUser: (userId, storeId = get().currentStoreId) => {
+  if (!userId || !storeId) return;
+
+  const { cartsByUser, getCartKey } = get();
+
+  const guestKey = getCartKey(null, storeId);
+  const userKey = getCartKey(userId, storeId);
+
+  const guestCart = cartsByUser[guestKey] || [];
+  const userCart = cartsByUser[userKey] || [];
+
+  // Merge products and combine quantities if duplicate
+  const mergedCart = [...userCart];
+
+  guestCart.forEach((guestItem) => {
+    const existingItem = mergedCart.find(
+      (item) => item._id === guestItem._id
+    );
+
+    if (existingItem) {
+      existingItem.quantity += guestItem.quantity;
+    } else {
+      mergedCart.push(guestItem);
+    }
+  });
+
+  // Remove guest cart after merging
+  const updatedCarts = { ...cartsByUser };
+  delete updatedCarts[guestKey];
+
+  updatedCarts[userKey] = mergedCart;
+
+  set({
+    currentUserId: userId,
+    currentStoreId: storeId,
+    cartItems: mergedCart,
+    cartsByUser: updatedCarts,
+  });
+},
+
+      // Switch only store while keeping current user
+      setCurrentStore: (storeId) => {
+        const { currentUserId } = get();
+
+        get().setUserCart(currentUserId, storeId);
       },
 
       // Add product to cart
-      addToCart: (product) => {
-        const { cartItems, currentUserId } = get();
+    addToCart: (product, storeId) => {
+  const {
+    currentUserId,
+    currentStoreId,
+    getCartKey,
+  } = get();
 
-        if (!currentUserId) {
-          return;
-        }
+  const activeStoreId = storeId || currentStoreId;
 
-        const existingProduct = cartItems.find(
-          (item) => item._id === product._id
-        );
+  if (!activeStoreId) {
+    return { success: false, message: "Store not selected" };
+  }
 
-        if (existingProduct) return;
+  const cartKey = getCartKey(currentUserId, activeStoreId);
 
-        const updatedCart = [
-          ...cartItems,
-          { ...product, quantity: 1 },
-        ];
+  const storeCart = get().cartsByUser[cartKey] || [];
 
-        set((state) => ({
-          cartItems: updatedCart,
-          cartsByUser: {
-            ...state.cartsByUser,
-            [currentUserId]: updatedCart,
-          },
-        }));
-      },
+  const existingProduct = storeCart.find(
+    (item) => item._id === product._id
+  );
+
+  if (existingProduct) {
+    return {
+      success: false,
+      message: "Already in your cart!",
+    };
+  }
+
+  const updatedCart = [
+    ...storeCart,
+    {
+      ...product,
+      storeId: activeStoreId,
+      quantity: 1,
+    },
+  ];
+
+  set((state) => ({
+    currentStoreId: activeStoreId,
+    cartItems: updatedCart,
+    cartsByUser: {
+      ...state.cartsByUser,
+      [cartKey]: updatedCart,
+    },
+  }));
+
+  return {
+    success: true,
+    message: "Added to cart successfully!",
+  };
+},
 
       // Remove product
       removeFromCart: (productId) => {
-        const { cartItems, currentUserId } = get();
+        const {
+          cartItems,
+          currentUserId,
+          currentStoreId,
+          getCartKey,
+        } = get();
 
-        if (!currentUserId) return;
+        const cartKey = getCartKey(
+          currentUserId,
+          currentStoreId
+        );
 
         const updatedCart = cartItems.filter(
           (item) => item._id !== productId
@@ -59,18 +155,27 @@ const useCartStore = create(
 
         set((state) => ({
           cartItems: updatedCart,
+
           cartsByUser: {
             ...state.cartsByUser,
-            [currentUserId]: updatedCart,
+            [cartKey]: updatedCart,
           },
         }));
       },
 
       // Increase quantity
       increaseQuantity: (productId) => {
-        const { cartItems, currentUserId } = get();
+        const {
+          cartItems,
+          currentUserId,
+          currentStoreId,
+          getCartKey,
+        } = get();
 
-        if (!currentUserId) return;
+        const cartKey = getCartKey(
+          currentUserId,
+          currentStoreId
+        );
 
         const updatedCart = cartItems.map((item) =>
           item._id === productId
@@ -80,18 +185,27 @@ const useCartStore = create(
 
         set((state) => ({
           cartItems: updatedCart,
+
           cartsByUser: {
             ...state.cartsByUser,
-            [currentUserId]: updatedCart,
+            [cartKey]: updatedCart,
           },
         }));
       },
 
       // Decrease quantity
       decreaseQuantity: (productId) => {
-        const { cartItems, currentUserId } = get();
+        const {
+          cartItems,
+          currentUserId,
+          currentStoreId,
+          getCartKey,
+        } = get();
 
-        if (!currentUserId) return;
+        const cartKey = getCartKey(
+          currentUserId,
+          currentStoreId
+        );
 
         const updatedCart = cartItems.map((item) =>
           item._id === productId && item.quantity > 1
@@ -101,24 +215,33 @@ const useCartStore = create(
 
         set((state) => ({
           cartItems: updatedCart,
+
           cartsByUser: {
             ...state.cartsByUser,
-            [currentUserId]: updatedCart,
+            [cartKey]: updatedCart,
           },
         }));
       },
 
-      // Clear current user's cart
+      // Clear current cart
       clearCart: () => {
-        const { currentUserId } = get();
+        const {
+          currentUserId,
+          currentStoreId,
+          getCartKey,
+        } = get();
 
-        if (!currentUserId) return;
+        const cartKey = getCartKey(
+          currentUserId,
+          currentStoreId
+        );
 
         set((state) => ({
           cartItems: [],
+
           cartsByUser: {
             ...state.cartsByUser,
-            [currentUserId]: [],
+            [cartKey]: [],
           },
         }));
       },
@@ -139,8 +262,9 @@ const useCartStore = create(
         );
       },
     }),
+
     {
-      name: "digital-market-cart-by-user-v2",
+      name: "digital-market-cart-by-user-and-store-v3",
     }
   )
 );

@@ -1,0 +1,41 @@
+
+import api from "./api";
+
+// Get logged-in seller's store
+export const getMyStore = async () => {
+  const response = await api.get("/stores/my-store");
+  return response.data;
+};
+
+// Get public store by slug
+export const getStoreBySlug = async (slug) => {
+  const response = await api.get(`/stores/${slug}`);
+  return response.data;
+};
+
+// Create seller store
+export const createStore = async (storeData) => {
+  const response = await api.post("/stores", storeData);
+  return response.data;
+};
+
+// Update seller store details
+export const updateMyStore = async (storeData) => {
+  const response = await api.put("/stores/my-store", storeData);
+  return response.data;
+};
+
+// Update store logo and banner
+export const updateStoreImages = async (formData) => {
+  const response = await api.put(
+    "/stores/my-store/images",
+    formData,
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    }
+  );
+
+  return response.data;
+};

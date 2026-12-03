@@ -1,16 +1,12 @@
-
-import { useState ,useEffect} from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Lock, ShieldCheck, Loader2 } from "lucide-react";
 import useCartStore from "../../stores/cartStore";
 import orderService from "../../services/orderService";
 import paymentService from "../../services/paymentService";
 import useAuthStore from "../../stores/authStore";
 
-
 const Checkout = () => {
-
-  
   const loadRazorpay = () => {
     return new Promise((resolve) => {
       const script = document.createElement("script");
@@ -24,33 +20,13 @@ const Checkout = () => {
     });
   };
 
+  const { slug } = useParams();
   const navigate = useNavigate();
   const cartItems = useCartStore((state) => state.cartItems);
-  const user = useAuthStore((state) => state.user);
-const isAuthenticated = useAuthStore(
-  (state) => state.isAuthenticated
-);
-const authLoading = useAuthStore((state) => state.loading);
+  const authLoading = useAuthStore((state) => state.loading);
   const getTotalPrice = useCartStore((state) => state.getTotalPrice);
   const clearCart = useCartStore((state) => state.clearCart);
-
   const totalPrice = getTotalPrice();
-  useEffect(() => {
-  if (authLoading) return;
-
-  if (!isAuthenticated) {
-    navigate("/login", {
-      replace: true,
-      state: { from: "/checkout" },
-    });
-    return;
-  }
-
-  if (user?.role !== "customer") {
-    navigate("/", { replace: true });
-  }
-}, [authLoading, isAuthenticated, user, navigate]);
-
   const [loading, setLoading] = useState(false);
   const [paymentVerifying, setPaymentVerifying] = useState(false);
   const [customerDetails, setCustomerDetails] = useState({
@@ -146,18 +122,20 @@ const authLoading = useAuthStore((state) => state.loading);
           try {
             setPaymentVerifying(true);
 
-            const verificationResponse =
-              await paymentService.verifyPayment({
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-              });
+            const verificationResponse = await paymentService.verifyPayment({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            });
 
             console.log("Payment Verification:", verificationResponse);
-
+            console.log("Cart before clear:", useCartStore.getState());
             clearCart();
 
-            navigate("/payment-success", {
+            console.log("Cart after clear:", useCartStore.getState());
+
+            navigate(`/store/${slug}/payment-success`, {
+              replace: true,
               state: {
                 paymentId: response.razorpay_payment_id,
                 orderId: mongoOrderId,
@@ -170,7 +148,7 @@ const authLoading = useAuthStore((state) => state.loading);
             setPaymentVerifying(false);
 
             alert(
-              "Payment received but verification failed. Please contact support."
+              "Payment received but verification failed. Please contact support.",
             );
           }
         },
@@ -195,9 +173,7 @@ const authLoading = useAuthStore((state) => state.loading);
       if (error.response?.status === 401) {
         alert("Please login first to purchase products.");
       } else {
-        alert(
-          error.response?.data?.message || "Failed to process checkout!"
-        );
+        alert(error.response?.data?.message || "Failed to process checkout!");
       }
     } finally {
       setLoading(false);
@@ -205,20 +181,15 @@ const authLoading = useAuthStore((state) => state.loading);
   };
 
   if (authLoading) {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-[#FAFAFA]">
-      <div className="flex flex-col items-center gap-3">
-        <Loader2
-          size={32}
-          className="animate-spin text-zinc-700"
-        />
-        <p className="text-sm text-zinc-600">
-          Verifying your account...
-        </p>
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#FAFAFA]">
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 size={32} className="animate-spin text-zinc-700" />
+          <p className="text-sm text-zinc-600">Verifying your account...</p>
+        </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
 
   return (
     <>
@@ -398,7 +369,10 @@ const authLoading = useAuthStore((state) => state.loading);
                   </button>
 
                   <div className="mt-4 flex items-center justify-center gap-2 text-xs text-zinc-500">
-                    <ShieldCheck size={15} className="shrink-0 text-emerald-600" />
+                    <ShieldCheck
+                      size={15}
+                      className="shrink-0 text-emerald-600"
+                    />
                     <span>Instant download access after verified payment</span>
                   </div>
                 </div>

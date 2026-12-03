@@ -30,11 +30,11 @@ const location = useLocation();
     e.preventDefault();
     setError("");
 
-    const payload = {
-      name: formData.name.trim(),
-      email: formData.email.trim().toLowerCase(),
-      password: formData.password,
-    };
+   const payload = {
+  name: formData.name.trim(),
+  email: formData.email.trim().toLowerCase(),
+  password: formData.password,
+};
 
     // Frontend validation
     if (!payload.name || !payload.email || !payload.password) {
@@ -62,9 +62,10 @@ const location = useLocation();
         password: "",
       });
 
-      navigate("/login", {
+    navigate("/login", {
+  replace: true,
   state: {
-    from: location.state?.from || "/",
+    from: location.state?.from || null,
   },
 });
     } catch (error) {
@@ -213,11 +214,12 @@ const location = useLocation();
         <p className="mt-5 text-center text-xs text-zinc-500">
           Already have an account?{" "}
           <Link
-            to="/login"
-            className="font-semibold text-zinc-800 underline underline-offset-4 hover:text-zinc-950"
-          >
-            Sign in
-          </Link>
+  to="/login"
+  state={{ from: location.state?.from }}
+  className="font-semibold text-zinc-800 underline underline-offset-4 hover:text-zinc-950"
+>
+  Sign in
+</Link>
         </p>
       </main>
     </div>

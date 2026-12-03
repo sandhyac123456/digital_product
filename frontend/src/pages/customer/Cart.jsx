@@ -1,5 +1,7 @@
 
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+
 import {
   ShoppingBag,
   Trash2,
@@ -9,34 +11,125 @@ import {
   ShieldCheck,
   ArrowRight,
 } from "lucide-react";
+
 import useCartStore from "../../stores/cartStore";
 import useAuthStore from "../../stores/authStore";
 
+import { getStoreBySlug } from "../../services/storeService";
+
 function Cart() {
   const navigate = useNavigate();
+  const { slug } = useParams();
 
+  const [storeLoading, setStoreLoading] = useState(!!slug);
+  const [storeError, setStoreError] = useState("");
+
+  // Cart store
   const cartItems = useCartStore((state) => state.cartItems);
+
+  const setCurrentStore = useCartStore(
+    (state) => state.setCurrentStore
+  );
+
+  const removeFromCart = useCartStore(
+    (state) => state.removeFromCart
+  );
+
+  const increaseQuantity = useCartStore(
+    (state) => state.increaseQuantity
+  );
+
+  const decreaseQuantity = useCartStore(
+    (state) => state.decreaseQuantity
+  );
+
+  // Authentication
   const isAuthenticated = useAuthStore(
-  (state) => state.isAuthenticated
-);
+    (state) => state.isAuthenticated
+  );
 
-const authLoading = useAuthStore(
-  (state) => state.loading
-);
-  const removeFromCart = useCartStore((state) => state.removeFromCart);
-  const increaseQuantity = useCartStore((state) => state.increaseQuantity);
-  const decreaseQuantity = useCartStore((state) => state.decreaseQuantity);
+  const authLoading = useAuthStore(
+    (state) => state.loading
+  );
 
+  // Fetch store and activate its cart
+  useEffect(() => {
+    const fetchStore = async () => {
+      try {
+        setStoreLoading(true);
+        setStoreError("");
+
+        const response = await getStoreBySlug(slug);
+
+        const fetchedStore = response.store;
+
+        if (!fetchedStore?._id) {
+          throw new Error("Store not found");
+        }
+
+        setCurrentStore(fetchedStore._id);
+      } catch (error) {
+        console.error("Store fetch error:", error);
+        setStoreError("Unable to load this store.");
+      } finally {
+        setStoreLoading(false);
+      }
+    };
+
+    if (slug) {
+      fetchStore();
+    } else {
+      // Support existing global cart route
+      setStoreLoading(false);
+    }
+  }, [slug, setCurrentStore]);
+
+  // Total items
   const totalItems = cartItems.reduce(
     (total, item) => total + item.quantity,
     0
   );
 
+  // Total price
   const totalPrice = cartItems.reduce(
     (total, item) => total + item.price * item.quantity,
     0
   );
 
+  // Loading state
+  if (storeLoading) {
+    return (
+      <div className="flex min-h-[70vh] items-center justify-center">
+        <p className="text-sm text-zinc-500">
+          Loading cart...
+        </p>
+      </div>
+    );
+  }
+
+  // Store error
+  if (storeError) {
+    return (
+      <div className="flex min-h-[70vh] flex-col items-center justify-center gap-4">
+        <p className="text-red-600">{storeError}</p>
+
+        <button
+          onClick={() => navigate("/")}
+          className="rounded-xl bg-zinc-950 px-5 py-2.5 text-sm text-white"
+        >
+          Go Home
+        </button>
+      </div>
+    );
+  }
+
+  // Store-specific or global navigation
+  const storeHomePath = slug ? `/store/${slug}` : "/products";
+  const checkoutPath = slug
+    ? `/store/${slug}/checkout`
+    : "/checkout";
+
+  // Empty cart
   if (cartItems.length === 0) {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center bg-[#FAFAFA] px-4 py-16 text-center">
@@ -49,12 +142,12 @@ const authLoading = useAuthStore(
         </h1>
 
         <p className="mt-2 max-w-md text-sm leading-relaxed text-zinc-500">
-          You haven&apos;t added any digital products to your cart yet. Browse
-          the catalog to find resources and templates.
+          You haven&apos;t added any digital products to your cart yet.
+          Browse the catalog to find resources and templates.
         </p>
 
         <Link
-          to="/products"
+          to={storeHomePath}
           className="mt-6 inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-6 py-3 text-sm font-semibold text-white transition hover:bg-zinc-800"
         >
           Explore Products
@@ -67,10 +160,11 @@ const authLoading = useAuthStore(
   return (
     <div className="min-h-screen bg-[#FAFAFA]">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+
         {/* Header */}
         <div className="mb-8">
           <Link
-            to="/products"
+            to={storeHomePath}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 transition hover:text-zinc-950"
           >
             <ArrowLeft size={16} />
@@ -82,10 +176,12 @@ const authLoading = useAuthStore(
               <h1 className="text-3xl font-bold tracking-tight text-zinc-950">
                 Shopping Cart
               </h1>
+
               <p className="mt-1 text-sm text-zinc-500">
                 Review your digital items before proceeding to checkout.
               </p>
             </div>
+
             <span className="text-sm font-medium text-zinc-600">
               {totalItems} {totalItems === 1 ? "item" : "items"}
             </span>
@@ -94,6 +190,7 @@ const authLoading = useAuthStore(
 
         {/* Main Grid */}
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+
           {/* Cart Items */}
           <div className="space-y-4 lg:col-span-8">
             {cartItems.map((item) => {
@@ -108,7 +205,8 @@ const authLoading = useAuthStore(
                 item.images?.[0] ||
                 "https://placehold.co/600x400?text=Digital+Product";
 
-              const itemTitle = item.name || item.title || "Digital Product";
+              const itemTitle =
+                item.name || item.title || "Digital Product";
 
               return (
                 <div
@@ -124,7 +222,7 @@ const authLoading = useAuthStore(
                     />
                   </div>
 
-                  {/* Info */}
+                  {/* Product Info */}
                   <div className="min-w-0 flex-1">
                     {categoryName && (
                       <span className="inline-block rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600">
@@ -140,7 +238,7 @@ const authLoading = useAuthStore(
                       ₹{item.price} each · Instant digital access
                     </p>
 
-                    {/* Quantity & Remove Row */}
+                    {/* Quantity and Remove */}
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                       <div className="inline-flex items-center rounded-lg border border-zinc-200 bg-zinc-50/60">
                         <button
@@ -183,6 +281,7 @@ const authLoading = useAuthStore(
                     <span className="text-xs text-zinc-400 sm:hidden">
                       Subtotal
                     </span>
+
                     <p className="text-base font-bold tabular-nums text-zinc-950 sm:text-lg">
                       ₹{item.price * item.quantity}
                     </p>
@@ -192,7 +291,7 @@ const authLoading = useAuthStore(
             })}
           </div>
 
-          {/* Summary Sidebar */}
+          {/* Order Summary */}
           <div className="lg:col-span-4">
             <div className="rounded-2xl border border-zinc-200 bg-white p-6 lg:sticky lg:top-24">
               <h2 className="text-lg font-bold text-zinc-950">
@@ -202,12 +301,16 @@ const authLoading = useAuthStore(
               <div className="mt-5 space-y-3 text-sm">
                 <div className="flex justify-between text-zinc-600">
                   <span>Items ({totalItems})</span>
-                  <span className="tabular-nums">₹{totalPrice}</span>
+                  <span className="tabular-nums">
+                    ₹{totalPrice}
+                  </span>
                 </div>
 
                 <div className="flex justify-between text-zinc-600">
                   <span>Delivery</span>
-                  <span className="font-medium text-emerald-700">Instant</span>
+                  <span className="font-medium text-emerald-700">
+                    Instant
+                  </span>
                 </div>
 
                 <div className="flex justify-between text-zinc-600">
@@ -220,6 +323,7 @@ const authLoading = useAuthStore(
                     <span className="text-base font-bold text-zinc-950">
                       Total
                     </span>
+
                     <span className="text-xl font-extrabold tabular-nums text-zinc-950">
                       ₹{totalPrice}
                     </span>
@@ -227,22 +331,25 @@ const authLoading = useAuthStore(
                 </div>
               </div>
 
+              {/* Checkout Button */}
               <button
                 type="button"
                 onClick={() => {
-  if (authLoading) return;
+                  if (authLoading) return;
 
-  if (!isAuthenticated) {
-    navigate("/login", {
-      state: { from: "/checkout" },
-    });
-    return;
-  }
+                  if (!isAuthenticated) {
+                    navigate("/login", {
+                      state: {
+                        from: checkoutPath,
+                      },
+                    });
+                    return;
+                  }
 
-  navigate("/checkout");
-}}
-disabled={authLoading}
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
+                  navigate(checkoutPath);
+                }}
+                disabled={authLoading}
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Proceed to Checkout
                 <ArrowRight size={16} />
@@ -250,10 +357,13 @@ disabled={authLoading}
 
               <div className="mt-4 flex items-center justify-center gap-2 text-xs text-zinc-500">
                 <ShieldCheck size={15} className="shrink-0 text-emerald-600" />
-                <span>Encrypted checkout · Verified payment</span>
+                <span>
+                  Encrypted checkout · Verified payment
+                </span>
               </div>
             </div>
           </div>
+
         </div>
       </div>
     </div>
