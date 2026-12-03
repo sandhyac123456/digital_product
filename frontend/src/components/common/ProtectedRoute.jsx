@@ -1,7 +1,13 @@
+
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import useAuthStore from "../../stores/authStore";
 
-function ProtectedRoute({ adminOnly = false }) {
+function ProtectedRoute({
+  adminOnly = false,
+  sellerOnly = false,
+  customerOnly = false,
+  sellerOrCustomer = false,
+}) {
   const isAuthenticated = useAuthStore(
     (state) => state.isAuthenticated
   );
@@ -37,8 +43,25 @@ function ProtectedRoute({ adminOnly = false }) {
     );
   }
 
-  // Admin protection
-  if (adminOnly && user?.role !== "admin") {
+  const roles = user?.roles || [];
+
+  if (adminOnly && !roles.includes("admin")) {
+    return <Navigate to="/" replace />;
+  }
+
+  if (sellerOnly && !roles.includes("seller")) {
+    return <Navigate to="/" replace />;
+  }
+
+  if (customerOnly && !roles.includes("customer")) {
+    return <Navigate to="/" replace />;
+  }
+
+  if (
+    sellerOrCustomer &&
+    !roles.includes("seller") &&
+    !roles.includes("customer")
+  ) {
     return <Navigate to="/" replace />;
   }
 

@@ -6,7 +6,8 @@ import api from "../../services/api";
 
 const Register = () => {
   const navigate = useNavigate();
-const location = useLocation();
+  const location = useLocation();
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -36,7 +37,6 @@ const location = useLocation();
       password: formData.password,
     };
 
-    // Frontend validation
     if (!payload.name || !payload.email || !payload.password) {
       setError("All fields are required.");
       return;
@@ -63,10 +63,11 @@ const location = useLocation();
       });
 
       navigate("/login", {
-  state: {
-    from: location.state?.from || "/",
-  },
-});
+        replace: true,
+        state: {
+          from: location.state?.from || null,
+        },
+      });
     } catch (error) {
       console.error("Registration error:", error);
 
@@ -82,7 +83,6 @@ const location = useLocation();
 
   return (
     <div className="flex min-h-screen flex-col bg-[#faf9f8] text-[#241b1d]">
-      {/* Top Brand Bar */}
       <header className="shrink-0 px-6 pt-5 sm:px-8">
         <Link
           to="/"
@@ -93,7 +93,6 @@ const location = useLocation();
         </Link>
       </header>
 
-      {/* Centered Auth Form */}
       <main className="mx-auto flex w-full max-w-[430px] flex-1 flex-col items-center justify-center px-4 py-8">
         <div className="w-full rounded-2xl border border-zinc-200/90 bg-white p-6 shadow-2xs sm:p-8">
           <h1 className="text-center text-2xl font-bold tracking-tight text-[#241b1d]">
@@ -111,7 +110,6 @@ const location = useLocation();
           )}
 
           <form onSubmit={handleSubmit} className="mt-5 w-full space-y-3.5">
-            {/* Name */}
             <div>
               <label
                 htmlFor="name"
@@ -133,7 +131,6 @@ const location = useLocation();
               />
             </div>
 
-            {/* Email */}
             <div>
               <label
                 htmlFor="email"
@@ -193,7 +190,6 @@ const location = useLocation();
               </p>
             </div>
 
-            {/* Submit */}
             <button
               type="submit"
               disabled={loading}
@@ -210,11 +206,11 @@ const location = useLocation();
             </button>
           </form>
 
-          {/* Login */}
           <p className="mt-5 text-center text-xs text-zinc-500">
             Already have an account?{" "}
             <Link
               to="/login"
+              state={{ from: location.state?.from }}
               className="font-semibold text-[#4A2530] underline underline-offset-4 hover:text-[#351923]"
             >
               Sign in

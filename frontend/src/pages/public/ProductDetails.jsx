@@ -8,59 +8,104 @@ import {
   ArrowLeft,
   FileCheck2,
 } from "lucide-react";
+import { toast } from "react-toastify";
 import { Link, useNavigate, useParams } from "react-router-dom";
+
 import useCartStore from "../../stores/cartStore";
 import productService from "../../services/productService";
-import useAuthStore from "../../stores/authStore";
+import { getStoreBySlug } from "../../services/storeService";
 
 function ProductDetails() {
-  const { slug } = useParams();
+  const { slug, productSlug } = useParams();
   const navigate = useNavigate();
 
   const addToCart = useCartStore((state) => state.addToCart);
-const isAuthenticated = useAuthStore(
-  (state) => state.isAuthenticated
-);
 
-const authLoading = useAuthStore(
-  (state) => state.loading
-);
+  const setCurrentStore = useCartStore(
+    (state) => state.setCurrentStore
+  );
 
   const [product, setProduct] = useState(null);
+  const [store, setStore] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedImage, setSelectedImage] = useState("");
 
-  // Fetch product details from backend
+  // Fetch product details
   useEffect(() => {
+    let isMounted = true;
+
     const fetchProduct = async () => {
       try {
         setLoading(true);
         setError("");
+        setProduct(null);
+        setStore(null);
+        setSelectedImage("");
 
-        const response = await productService.getProductById(slug);
+        // STORE-SPECIFIC PRODUCT PAGE
+        if (productSlug) {
+          const response = await getStoreBySlug(slug);
 
-        const fetchedProduct =
-          response.product ||
-          response.data?.product ||
-          response.data ||
-          response;
+          const fetchedStore = response.store;
+          const storeProducts = response.products || [];
 
-        setProduct(fetchedProduct);
+          if (!fetchedStore?._id) {
+            throw new Error("Store not found");
+          }
+
+          const fetchedProduct = storeProducts.find(
+            (item) => item.slug === productSlug
+          );
+
+          if (!fetchedProduct) {
+            throw new Error("Product not found in this store");
+          }
+
+          if (isMounted) {
+            setStore(fetchedStore);
+            setCurrentStore(fetchedStore._id);
+            setProduct(fetchedProduct);
+          }
+        } else {
+          // EXISTING GLOBAL PRODUCT DETAILS PAGE
+          const response = await productService.getProductById(slug);
+
+          const fetchedProduct =
+            response.product ||
+            response.data?.product ||
+            response.data ||
+            response;
+
+          if (isMounted) {
+            setProduct(fetchedProduct);
+          }
+        }
       } catch (error) {
-        console.error("Error fetching product details:", error);
+        console.error("Error fetching product:", error);
 
-        setError(
-          error.response?.data?.message ||
-            "Failed to load product details."
-        );
+        if (isMounted) {
+          setError(
+            error.response?.data?.message ||
+              error.message ||
+              "Failed to load product details."
+          );
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
-    fetchProduct();
-  }, [slug]);
+    if (slug) {
+      fetchProduct();
+    }
+
+    return () => {
+      isMounted = false;
+    };
+  }, [slug, productSlug, setCurrentStore]);
 
   // Loading State
   if (loading) {
@@ -84,12 +129,20 @@ const authLoading = useAuthStore(
           <h2 className="text-xl font-bold text-[#241b1d]">
             Something went wrong
           </h2>
-          <p className="mt-2 text-sm text-zinc-500">{error}</p>
+
+          <p className="mt-2 text-sm text-zinc-500">
+            {error}
+          </p>
+
           <button
-            onClick={() => navigate("/products")}
+            onClick={() =>
+              navigate(
+                productSlug ? `/store/${slug}` : "/products"
+              )
+            }
             className="mt-6 rounded-xl bg-[#4A2530] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#351923]"
           >
-            Back to Products
+            {productSlug ? "Back to Store" : "Back to Products"}
           </button>
         </div>
       </div>
@@ -99,8 +152,21 @@ const authLoading = useAuthStore(
   // Product Not Found
   if (!product) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center bg-[#faf9f8]">
-        <h2 className="text-xl font-bold text-[#241b1d]">Product not found</h2>
+      <div className="flex min-h-[60vh] flex-col items-center justify-center bg-[#faf9f8]">
+        <h2 className="text-xl font-bold text-[#241b1d]">
+          Product not found
+        </h2>
+
+        <button
+          onClick={() =>
+            navigate(
+              productSlug ? `/store/${slug}` : "/products"
+            )
+          }
+          className="mt-5 rounded-xl bg-[#4A2530] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#351923]"
+        >
+          Go Back
+        </button>
       </div>
     );
   }
@@ -115,30 +181,41 @@ const authLoading = useAuthStore(
   const galleryImages = [
     ...(product.image ? [product.image] : []),
     ...(Array.isArray(product.images)
-      ? product.images.map((img) => (typeof img === "object" ? img.url : img))
+      ? product.images.map((img) =>
+          typeof img === "object" ? img.url : img
+        )
       : []),
   ].filter(Boolean);
 
   const uniqueImages = [...new Set(galleryImages)];
+
   const activeImage =
     selectedImage ||
     uniqueImages[0] ||
     "https://placehold.co/800x600?text=Digital+Product";
 
-  // Features from backend (if available)
-  const features = Array.isArray(product.features) ? product.features : [];
+  // Features from backend
+  const features = Array.isArray(product.features)
+    ? product.features
+    : [];
+
+  // Navigation paths
+  const backPath = productSlug
+    ? `/store/${slug}`
+    : "/products";
 
   return (
     <div className="min-h-screen bg-[#faf9f8]">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+
         {/* Top Breadcrumb */}
         <div className="mb-6 flex items-center justify-between">
           <Link
-            to="/products"
+            to={backPath}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 transition hover:text-[#4A2530]"
           >
             <ArrowLeft size={16} />
-            Back to Products
+            {productSlug ? "Back to Store" : "Back to Products"}
           </Link>
 
           {categoryName && (
@@ -149,6 +226,7 @@ const authLoading = useAuthStore(
         </div>
 
         <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
+
           {/* LEFT - Media Gallery & Description */}
           <div className="space-y-6 lg:col-span-7">
             <div className="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white">
@@ -160,7 +238,7 @@ const authLoading = useAuthStore(
                 />
               </div>
 
-              {/* Thumbnail Strip if multiple images exist */}
+              {/* Thumbnail Strip */}
               {uniqueImages.length > 1 && (
                 <div className="flex gap-2.5 overflow-x-auto border-t border-zinc-100 p-3">
                   {uniqueImages.map((imgUrl, idx) => (
@@ -190,6 +268,7 @@ const authLoading = useAuthStore(
               <h2 className="text-lg font-bold text-[#241b1d]">
                 Overview
               </h2>
+
               <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-zinc-600 sm:text-base">
                 {product.description}
               </p>
@@ -199,6 +278,7 @@ const authLoading = useAuthStore(
                   <h3 className="text-base font-bold text-[#241b1d]">
                     What&apos;s Included
                   </h3>
+
                   <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {features.map((feature, index) => (
                       <li
@@ -208,6 +288,7 @@ const authLoading = useAuthStore(
                         <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#f5efed] text-[#4A2530]">
                           <Check size={13} />
                         </span>
+
                         <span>{feature}</span>
                       </li>
                     ))}
@@ -217,7 +298,7 @@ const authLoading = useAuthStore(
             </div>
           </div>
 
-          {/* RIGHT - Sticky Purchase Panel */}
+          {/* RIGHT - Purchase Panel */}
           <div className="lg:sticky lg:top-24 lg:col-span-5">
             <div className="rounded-2xl border border-zinc-200/90 bg-white p-6 sm:p-8">
               {categoryName && (
@@ -236,6 +317,7 @@ const authLoading = useAuthStore(
                   <span className="text-xs font-medium uppercase tracking-wider text-zinc-500">
                     One-time License
                   </span>
+
                   <span className="text-xs font-medium text-emerald-700">
                     Instant Digital Delivery
                   </span>
@@ -245,6 +327,7 @@ const authLoading = useAuthStore(
                   <span className="text-3xl font-extrabold tabular-nums text-[#241b1d] sm:text-4xl">
                     ₹{product.price}
                   </span>
+
                   <span className="text-xs text-zinc-500">
                     inclusive of all taxes
                   </span>
@@ -254,8 +337,27 @@ const authLoading = useAuthStore(
               {/* Primary CTA */}
               <button
                 onClick={() => {
-                  addToCart(product);
-                  navigate("/cart");
+                  if (productSlug) {
+                    if (!store?._id) return;
+
+                    const result = addToCart(product, store._id);
+
+                    if (result.success) {
+                      toast.success(result.message);
+                      navigate(`/store/${slug}/cart`);
+                    } else {
+                      toast.info(result.message);
+                    }
+                  } else {
+                    const result = addToCart(product);
+
+                    if (result.success) {
+                      toast.success(result.message);
+                      navigate("/cart");
+                    } else {
+                      toast.info(result.message);
+                    }
+                  }
                 }}
                 className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-xl bg-[#4A2530] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#351923]"
               >
@@ -280,6 +382,7 @@ const authLoading = useAuthStore(
                   <span>Protected private storage download links</span>
                 </div>
               </div>
+
             </div>
           </div>
         </div>
