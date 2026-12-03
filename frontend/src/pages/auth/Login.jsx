@@ -51,17 +51,30 @@ const Login = () => {
     }));
   };
 
+
 const completeAuthRedirect = (user) => {
+  console.log("LOGIN USER:", user);
+  console.log("LOGIN LOCATION STATE:", location.state);
+
+  // Save logged-in user in Zustand
   setUser(user);
 
-  // Customer checkout se login hua hai
-  if (user.role === "customer" && location.state?.from) {
-    navigate(location.state.from, { replace: true });
-    return;
-  }
+  const from = location.state?.from;
 
-  // Admin/Seller ka existing redirect
-  navigate("/", { replace: true });
+  const redirectPath =
+    typeof from === "string"
+      ? from
+      : from?.pathname
+        ? `${from.pathname}${from.search || ""}${from.hash || ""}`
+        : null;
+console.log("REDIRECT PATH:", redirectPath);
+  // Redirect to the requested page if available
+  if (redirectPath) {
+    navigate(redirectPath, { replace: true });
+  } else {
+    navigate("/", { replace: true });
+  }
+  console.log("Navigating to checkout:", redirectPath);
 };
 
   const handleSubmit = async (e) => {
@@ -147,146 +160,148 @@ const response = await api.post("/auth/login", payload);
   };
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-white text-zinc-900">
+    <div className="flex min-h-screen flex-col bg-[#faf9f8] text-[#241b1d]">
       {/* Top Brand Bar */}
-      <header className="shrink-0 px-6 pt-3.5 sm:px-8">
+      <header className="shrink-0 px-6 pt-5 sm:px-8">
         <Link
           to="/"
-          className="inline-flex items-baseline gap-0.5 text-xl font-extrabold tracking-tight text-zinc-900"
+          className="inline-flex items-baseline gap-0.5 text-xl font-extrabold tracking-tight text-[#241b1d]"
         >
           <span>digitalstore</span>
-          <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#4A2530]" />
         </Link>
       </header>
 
       {/* Centered Auth Card */}
-      <main className="mx-auto flex w-full max-w-[400px] flex-1 flex-col items-center justify-center px-5 pb-3">
-        {/* Heading */}
-        <h1 className="text-center text-2xl font-bold tracking-tight text-zinc-950">
-          Sign in to your account
-        </h1>
+      <main className="mx-auto flex w-full max-w-[430px] flex-1 flex-col items-center justify-center px-4 py-8">
+        <div className="w-full rounded-2xl border border-zinc-200/90 bg-white p-6 shadow-2xs sm:p-8">
+          {/* Heading */}
+          <h1 className="text-center text-2xl font-bold tracking-tight text-[#241b1d]">
+            Sign in to your account
+          </h1>
 
-        {error && (
-          <div className="mt-2.5 w-full rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-center text-xs font-medium text-red-700">
-            {error}
-          </div>
-        )}
+          {error && (
+            <div className="mt-3 w-full rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-center text-xs font-medium text-red-700">
+              {error}
+            </div>
+          )}
 
-        {/* Continue with Google Button + Hidden GIS Trigger */}
-        <div className="mt-4 w-full">
-          <button
-            type="button"
-            onClick={triggerGooglePopup}
-            disabled={loading}
-            className="flex h-10 w-full items-center justify-center gap-2.5 rounded-md border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <GoogleMark />
-            <span>Continue with Google</span>
-          </button>
-
-          <div
-            ref={googleButtonRef}
-            className="pointer-events-none h-0 overflow-hidden opacity-0"
-            aria-hidden="true"
-          />
-        </div>
-
-        {/* Divider */}
-        <div className="my-3.5 flex w-full items-center gap-3">
-          <div className="h-px flex-1 bg-zinc-200" />
-          <span className="text-xs text-zinc-400">Or with email</span>
-          <div className="h-px flex-1 bg-zinc-200" />
-        </div>
-
-        {/* Email & Password Form */}
-        <form onSubmit={handleSubmit} className="w-full space-y-3">
-          <div>
-            <label
-              htmlFor="email"
-              className="mb-1 block text-xs font-semibold text-zinc-800"
+          {/* Continue with Google Button + Hidden GIS Trigger */}
+          <div className="mt-5 w-full">
+            <button
+              type="button"
+              onClick={triggerGooglePopup}
+              disabled={loading}
+              className="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-[#e5d9d5] bg-white px-4 text-sm font-medium text-[#241b1d] transition hover:border-[#c7aab0] hover:bg-[#f6f3f1] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Email address <span className="text-red-500">*</span>
-            </label>
-            <input
-              id="email"
-              type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="you@example.com"
-              autoComplete="email"
-              required
-              className="h-10 w-full rounded-md border border-transparent bg-[#EBF1FC] px-3.5 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-zinc-400 focus:bg-[#E3ECFB]"
+              <GoogleMark />
+              <span>Continue with Google</span>
+            </button>
+
+            <div
+              ref={googleButtonRef}
+              className="pointer-events-none h-0 overflow-hidden opacity-0"
+              aria-hidden="true"
             />
           </div>
 
-          <div>
-            <label
-              htmlFor="password"
-              className="mb-1 block text-xs font-semibold text-zinc-800"
-            >
-              Password <span className="text-red-500">*</span>
-            </label>
-            <div className="relative">
-              <input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                placeholder="••••••••••••"
-                autoComplete="current-password"
-                required
-                className="h-10 w-full rounded-md border border-transparent bg-[#EBF1FC] pl-3.5 pr-10 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-zinc-400 focus:bg-[#E3ECFB]"
-              />
-
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-zinc-500 transition hover:text-zinc-800"
-              >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
-            </div>
-
-            <div className="mt-1.5 flex justify-end">
-              <Link
-                to="/forgot-password"
-                className="text-xs font-medium text-zinc-600 underline underline-offset-4 hover:text-zinc-950"
-              >
-                Forgot password?
-              </Link>
-            </div>
+          {/* Divider */}
+          <div className="my-4 flex w-full items-center gap-3">
+            <div className="h-px flex-1 bg-zinc-200" />
+            <span className="text-xs text-zinc-400">Or with email</span>
+            <div className="h-px flex-1 bg-zinc-200" />
           </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="mt-1 flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[#4A2530] px-5 text-sm font-semibold text-white transition hover:bg-[#3A1C25] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {loading ? (
-              <>
-                <Loader2 size={16} className="animate-spin" />
-                Signing in...
-              </>
-            ) : (
-              "Sign in"
-            )}
-          </button>
-        </form>
+          {/* Email & Password Form */}
+          <form onSubmit={handleSubmit} className="w-full space-y-3.5">
+            <div>
+              <label
+                htmlFor="email"
+                className="mb-1.5 block text-xs font-semibold text-zinc-700"
+              >
+                Email address <span className="text-red-500">*</span>
+              </label>
+              <input
+                id="email"
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="you@example.com"
+                autoComplete="email"
+                required
+                className="h-11 w-full rounded-xl border border-zinc-200 bg-[#faf9f8] px-3.5 text-sm text-[#241b1d] placeholder-zinc-400 outline-none transition focus:border-[#4A2530] focus:bg-white focus:ring-2 focus:ring-[#4A2530]/10"
+              />
+            </div>
 
-        {/* Sign up prompt */}
-        <p className="mt-4 text-center text-xs text-zinc-500">
-          Don&apos;t have an account?{" "}
-         <Link
-  to="/register"
-  state={{ from: location.state?.from }}
-            className="font-semibold text-zinc-800 underline underline-offset-4 hover:text-zinc-950"
-          >
-            Sign up
-          </Link>
-        </p>
+            <div>
+              <label
+                htmlFor="password"
+                className="mb-1.5 block text-xs font-semibold text-zinc-700"
+              >
+                Password <span className="text-red-500">*</span>
+              </label>
+              <div className="relative">
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  placeholder="••••••••••••"
+                  autoComplete="current-password"
+                  required
+                  className="h-11 w-full rounded-xl border border-zinc-200 bg-[#faf9f8] pl-3.5 pr-10 text-sm text-[#241b1d] placeholder-zinc-400 outline-none transition focus:border-[#4A2530] focus:bg-white focus:ring-2 focus:ring-[#4A2530]/10"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-zinc-500 transition hover:text-[#4A2530]"
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+
+              <div className="mt-1.5 flex justify-end">
+                <Link
+                  to="/forgot-password"
+                  className="text-xs font-medium text-[#8b626b] underline underline-offset-4 hover:text-[#4A2530]"
+                >
+                  Forgot password?
+                </Link>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="mt-1 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#4A2530] px-5 text-sm font-semibold text-white transition hover:bg-[#351923] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {loading ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" />
+                  Signing in...
+                </>
+              ) : (
+                "Sign in"
+              )}
+            </button>
+          </form>
+
+          {/* Sign up prompt */}
+          <p className="mt-5 text-center text-xs text-zinc-500">
+            Don&apos;t have an account?{" "}
+            <Link
+              to="/register"
+              state={{ from: location.state?.from }}
+              className="font-semibold text-[#4A2530] underline underline-offset-4 hover:text-[#351923]"
+            >
+              Sign up
+            </Link>
+          </p>
+        </div>
       </main>
     </div>
   );

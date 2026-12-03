@@ -28,7 +28,7 @@ const getStatusStyle = (status) => {
     completed: "bg-emerald-50 text-emerald-700",
     failed: "bg-red-50 text-red-700",
     cancelled: "bg-red-50 text-red-700",
-    refunded: "bg-indigo-50 text-indigo-700",
+    refunded: "bg-[#f5efed] text-[#4A2530]",
   };
   return styles[status?.toLowerCase()] || "bg-zinc-100 text-zinc-600";
 };
@@ -111,7 +111,7 @@ const OrderDetails = () => {
     return (
       <div className="flex min-h-[55vh] items-center justify-center">
         <div className="text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-zinc-200 border-t-indigo-600" />
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#e5d9d5] border-t-[#4A2530]" />
           <p className="mt-3 text-xs font-medium text-zinc-500">
             Loading order details...
           </p>
@@ -125,7 +125,7 @@ const OrderDetails = () => {
       <div className="space-y-4">
         <Link
           to="/admin/orders"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-600 hover:text-zinc-950"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-600 hover:text-[#4A2530]"
         >
           <ArrowLeft size={14} />
           Back to Orders
@@ -138,7 +138,7 @@ const OrderDetails = () => {
         <button
           type="button"
           onClick={fetchOrder}
-          className="rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800"
+          className="rounded-xl bg-[#4A2530] px-4 py-2 text-xs font-semibold text-white hover:bg-[#351923]"
         >
           Try Again
         </button>
@@ -331,10 +331,10 @@ const OrderDetails = () => {
             </div>
 
             <div className="flex items-baseline justify-between border-t border-zinc-200/80 pt-2">
-              <span className="text-sm font-bold text-zinc-900">
+              <span className="text-sm font-bold text-[#241b1d]">
                 Total Amount
               </span>
-              <span className="font-mono text-lg font-bold text-indigo-600">
+              <span className="font-mono text-lg font-bold text-[#4A2530]">
                 {formatCurrency(order.totalAmount, currency)}
               </span>
             </div>

@@ -198,14 +198,14 @@ const AdminSettings = () => {
   }
 
   const inputClass =
-    "h-11 w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-4 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600/15";
+    "h-11 w-full rounded-xl border border-zinc-200 bg-[#faf9f8] px-4 text-sm text-[#241b1d] placeholder-zinc-400 outline-none transition focus:border-[#4A2530] focus:bg-white focus:ring-2 focus:ring-[#4A2530]/10";
   const labelClass =
     "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zinc-700";
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
+        <h1 className="text-2xl font-bold tracking-tight text-[#241b1d] sm:text-3xl">
           Store Settings
         </h1>
         <p className="mt-1 text-sm text-zinc-500">
@@ -307,7 +307,7 @@ const AdminSettings = () => {
                     type="button"
                     onClick={() => logoInputRef.current?.click()}
                     disabled={logoUploading}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-zinc-950 px-3.5 text-xs font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#4A2530] px-3.5 text-xs font-semibold text-white transition hover:bg-[#351923] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {logoUploading ? (
                       <Loader2 size={14} className="animate-spin" />
@@ -349,7 +349,7 @@ const AdminSettings = () => {
               onChange={handleChange}
               rows={3}
               placeholder="Short description of your store..."
-              className="w-full resize-none rounded-xl border border-zinc-200 bg-zinc-50/60 p-4 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600/15"
+              className="w-full resize-none rounded-xl border border-zinc-200 bg-[#faf9f8] p-4 text-sm text-[#241b1d] placeholder-zinc-400 outline-none transition focus:border-[#4A2530] focus:bg-white focus:ring-2 focus:ring-[#4A2530]/10"
             />
           </div>
         </div>
@@ -416,7 +416,7 @@ const AdminSettings = () => {
           <button
             type="submit"
             disabled={saving || logoUploading}
-            className="inline-flex h-11 items-center gap-2 rounded-xl bg-zinc-950 px-6 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#4A2530] px-6 text-sm font-semibold text-white transition hover:bg-[#351923] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {saving && <Loader2 size={15} className="animate-spin" />}
             {saving ? "Saving..." : "Save Settings"}

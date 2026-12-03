@@ -77,11 +77,12 @@ const register = asyncHandler(async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const user = await User.create({
-        name: name.trim(),
-        email: normalizedEmail,
-        password: hashedPassword
-    });
+  const user = await User.create({
+    name: name.trim(),
+    email: normalizedEmail,
+    password: hashedPassword,
+    roles: ["customer"]
+});
 
     const token = generateToken(user._id);
 
@@ -94,7 +95,7 @@ const register = asyncHandler(async (req, res) => {
             id: user._id,
             name: user.name,
             email: user.email,
-            role: user.role
+            roles: user.roles
         }
     });
 });
@@ -154,7 +155,7 @@ const login = asyncHandler(async (req, res) => {
             id: user._id,
             name: user.name,
             email: user.email,
-            role: user.role
+            roles: user.roles
         }
     });
 });
@@ -169,7 +170,7 @@ const getMe = asyncHandler(async (req, res) => {
             name: req.user.name,
             email: req.user.email,
             phone: req.user.phone || "",
-            role: req.user.role,
+            roles: req.user.roles,
             isEmailVerified: req.user.isEmailVerified
         }
     });
@@ -219,7 +220,7 @@ const updateProfile = asyncHandler(async (req, res) => {
             name: req.user.name,
             email: req.user.email,
             phone: req.user.phone,
-            role: req.user.role,
+            roles: req.user.roles,
             isEmailVerified: req.user.isEmailVerified
         }
     });

@@ -72,7 +72,7 @@ function OrderDetails() {
         return "text-red-600";
 
       case "refunded":
-        return "text-indigo-600";
+        return "text-[#4A2530]";
 
       default:
         return "text-zinc-600";
@@ -80,18 +80,18 @@ function OrderDetails() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA]">
+    <div className="min-h-screen bg-[#faf9f8]">
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
         <Link
           to="/my-orders"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 transition hover:text-zinc-950"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 transition hover:text-[#4A2530]"
         >
           <ArrowLeft size={16} />
           Back to My Orders
         </Link>
 
         <div className="mt-4 mb-8">
-          <h1 className="text-3xl font-bold tracking-tight text-zinc-950">
+          <h1 className="text-3xl font-bold tracking-tight text-[#241b1d]">
             Order Details
           </h1>
           <p className="mt-1 text-sm text-zinc-500">
@@ -100,8 +100,8 @@ function OrderDetails() {
         </div>
 
         {loading && (
-          <div className="flex items-center justify-center rounded-2xl border border-zinc-200 bg-white p-12">
-            <Loader2 size={24} className="animate-spin text-indigo-600" />
+          <div className="flex items-center justify-center rounded-2xl border border-zinc-200/90 bg-white p-12">
+            <Loader2 size={24} className="animate-spin text-[#4A2530]" />
             <span className="ml-2.5 text-sm text-zinc-500">
               Loading order details...
             </span>
@@ -123,7 +123,7 @@ function OrderDetails() {
                   <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
                     Order ID
                   </p>
-                  <h2 className="mt-1 break-all font-mono text-sm font-semibold text-zinc-950 sm:text-base">
+                  <h2 className="mt-1 break-all font-mono text-sm font-semibold text-[#241b1d] sm:text-base">
                     {order._id}
                   </h2>
                 </div>
@@ -140,7 +140,7 @@ function OrderDetails() {
               <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
                   <p className="text-xs text-zinc-500">Order Date</p>
-                  <p className="mt-1 text-sm font-semibold text-zinc-900">
+                  <p className="mt-1 text-sm font-semibold text-[#241b1d]">
                     {order.createdAt ? formatDate(order.createdAt) : "N/A"}
                   </p>
                 </div>
@@ -160,7 +160,7 @@ function OrderDetails() {
 
             {/* Line Items */}
             <div className="rounded-2xl border border-zinc-200/90 bg-white p-6">
-              <h2 className="text-lg font-bold text-zinc-950">
+              <h2 className="text-lg font-bold text-[#241b1d]">
                 Ordered Products
               </h2>
 
@@ -178,13 +178,13 @@ function OrderDetails() {
                           className="h-16 w-20 shrink-0 rounded-lg bg-zinc-100 object-cover"
                         />
                       ) : (
-                        <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-400">
+                        <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-lg bg-[#f5efed] text-[#4A2530]">
                           <Package size={20} />
                         </div>
                       )}
 
                       <div>
-                        <h3 className="text-sm font-semibold text-zinc-950 sm:text-base">
+                        <h3 className="text-sm font-semibold text-[#241b1d] sm:text-base">
                           {item.name || item.product?.name}
                         </h3>
                         <p className="mt-0.5 text-xs text-zinc-500">
@@ -193,7 +193,7 @@ function OrderDetails() {
                       </div>
                     </div>
 
-                    <div className="text-sm font-bold tabular-nums text-zinc-950 sm:text-base">
+                    <div className="text-sm font-bold tabular-nums text-[#241b1d] sm:text-base">
                       ₹{item.price * item.quantity}
                     </div>
                   </div>
@@ -203,7 +203,7 @@ function OrderDetails() {
 
             {/* Summary */}
             <div className="rounded-2xl border border-zinc-200/90 bg-white p-6">
-              <h2 className="text-lg font-bold text-zinc-950">
+              <h2 className="text-lg font-bold text-[#241b1d]">
                 Payment Summary
               </h2>
 
@@ -220,10 +220,10 @@ function OrderDetails() {
 
                 <div className="border-t border-zinc-200 pt-3.5">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-base font-bold text-zinc-950">
+                    <span className="text-base font-bold text-[#241b1d]">
                       Total Amount
                     </span>
-                    <span className="text-xl font-extrabold tabular-nums text-zinc-950">
+                    <span className="text-xl font-extrabold tabular-nums text-[#241b1d]">
                       ₹{order.totalAmount}
                     </span>
                   </div>
@@ -237,14 +237,14 @@ function OrderDetails() {
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             to="/my-orders"
-            className="rounded-xl border border-zinc-200 bg-white px-5 py-2.5 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50"
+            className="rounded-xl border border-[#e5d9d5] bg-white px-5 py-2.5 text-sm font-medium text-[#241b1d] transition hover:bg-[#f6f3f1]"
           >
             Back to Orders
           </Link>
 
           <Link
             to="/my-downloads"
-            className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
+            className="rounded-xl bg-[#4A2530] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#351923]"
           >
             Go to Downloads
           </Link>

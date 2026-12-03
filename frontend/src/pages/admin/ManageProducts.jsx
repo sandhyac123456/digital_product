@@ -104,7 +104,7 @@ function ManageProducts() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-[#241b1d] sm:text-3xl">
             Manage Products
           </h1>
           <p className="mt-1 text-sm text-zinc-500">
@@ -115,7 +115,7 @@ function ManageProducts() {
         <button
           type="button"
           onClick={() => navigate("/admin/products/add")}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#4A2530] px-4 text-sm font-semibold text-white transition hover:bg-[#351923]"
         >
           <Plus size={16} />
           Add Product
@@ -128,7 +128,7 @@ function ManageProducts() {
           <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
             Total Products
           </p>
-          <p className="mt-2 font-mono text-2xl font-bold text-zinc-950">
+          <p className="mt-2 font-mono text-2xl font-bold text-[#241b1d]">
             {totalProducts}
           </p>
         </div>
@@ -166,14 +166,14 @@ function ManageProducts() {
               placeholder="Search products by name..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 pl-10 pr-4 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600/15"
+              className="h-10 w-full rounded-xl border border-zinc-200 bg-[#faf9f8] pl-10 pr-4 text-sm text-[#241b1d] placeholder-zinc-400 outline-none transition focus:border-[#4A2530] focus:bg-white focus:ring-2 focus:ring-[#4A2530]/10"
             />
           </div>
 
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="h-10 rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 text-sm font-medium text-zinc-700 outline-none transition focus:border-indigo-600 focus:bg-white sm:min-w-48"
+            className="h-10 rounded-xl border border-zinc-200 bg-[#faf9f8] px-3.5 text-sm font-medium text-[#241b1d] outline-none transition focus:border-[#4A2530] focus:bg-white sm:min-w-48"
           >
             <option value="All">All Categories</option>
             {categoriesList.map((item) => (
@@ -187,7 +187,7 @@ function ManageProducts() {
         {/* Table */}
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left">
-            <thead className="border-b border-zinc-100 bg-zinc-50/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+            <thead className="border-b border-zinc-100 bg-[#faf9f8] text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
               <tr>
                 <th className="px-5 py-3.5">Product</th>
                 <th className="px-5 py-3.5">Category</th>
@@ -201,7 +201,7 @@ function ManageProducts() {
               {loading && (
                 <tr>
                   <td colSpan="5" className="px-5 py-14 text-center">
-                    <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-zinc-200 border-t-indigo-600" />
+                    <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-[#e5d9d5] border-t-[#4A2530]" />
                     <p className="mt-2.5 text-xs font-medium text-zinc-500">
                       Loading products...
                     </p>
@@ -213,7 +213,7 @@ function ManageProducts() {
                 <tr>
                   <td colSpan="5" className="px-5 py-14 text-center">
                     <Package size={28} className="mx-auto text-zinc-300" />
-                    <h3 className="mt-2.5 text-sm font-semibold text-zinc-800">
+                    <h3 className="mt-2.5 text-sm font-semibold text-[#241b1d]">
                       No products found
                     </h3>
                     <p className="mt-1 text-xs text-zinc-500">
@@ -222,7 +222,7 @@ function ManageProducts() {
                     <button
                       type="button"
                       onClick={() => navigate("/admin/products/add")}
-                      className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800"
+                      className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#4A2530] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#351923]"
                     >
                       <Plus size={14} />
                       Add Product
@@ -289,7 +289,7 @@ function ManageProducts() {
                           onClick={() =>
                             navigate(`/admin/products/edit/${product._id}`)
                           }
-                          className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-700 transition hover:border-indigo-200 hover:bg-indigo-50/70 hover:text-indigo-700"
+                          className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-700 transition hover:border-[#c7aab0] hover:bg-[#f5efed] hover:text-[#4A2530]"
                         >
                           <Pencil size={13} />
                           Edit

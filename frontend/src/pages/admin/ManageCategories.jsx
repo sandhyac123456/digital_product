@@ -142,7 +142,7 @@ const ManageCategories = () => {
   const inactiveCount = categories.length - activeCount;
 
   const inputClass =
-    "h-11 w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-4 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600/15";
+    "h-11 w-full rounded-xl border border-zinc-200 bg-[#faf9f8] px-4 text-sm text-[#241b1d] placeholder-zinc-400 outline-none transition focus:border-[#4A2530] focus:bg-white focus:ring-2 focus:ring-[#4A2530]/10";
   const labelClass =
     "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zinc-700";
 
@@ -151,7 +151,7 @@ const ManageCategories = () => {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-[#241b1d] sm:text-3xl">
             Manage Categories
           </h1>
           <p className="mt-1 text-sm text-zinc-500">
@@ -162,7 +162,7 @@ const ManageCategories = () => {
         <button
           type="button"
           onClick={handleAddCategory}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#4A2530] px-4 text-sm font-semibold text-white transition hover:bg-[#351923]"
         >
           <Plus size={16} />
           Add Category
@@ -242,7 +242,7 @@ const ManageCategories = () => {
                 onChange={handleChange}
                 placeholder="Short description for this category"
                 rows={3}
-                className="w-full resize-none rounded-xl border border-zinc-200 bg-zinc-50/60 p-4 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600/15"
+                className="w-full resize-none rounded-xl border border-zinc-200 bg-[#faf9f8] p-4 text-sm text-[#241b1d] placeholder-zinc-400 outline-none transition focus:border-[#4A2530] focus:bg-white focus:ring-2 focus:ring-[#4A2530]/10"
               />
             </div>
 
@@ -266,7 +266,7 @@ const ManageCategories = () => {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex h-10 items-center gap-2 rounded-xl bg-zinc-950 px-5 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60"
+                className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#4A2530] px-5 text-sm font-semibold text-white transition hover:bg-[#351923] disabled:opacity-60"
               >
                 {saving && <Loader2 size={15} className="animate-spin" />}
                 {saving
@@ -279,7 +279,7 @@ const ManageCategories = () => {
               <button
                 type="button"
                 onClick={handleCancel}
-                className="h-10 rounded-xl border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50"
+                className="h-10 rounded-xl border border-[#e5d9d5] bg-white px-4 text-sm font-semibold text-zinc-700 transition hover:bg-[#f6f3f1]"
               >
                 Cancel
               </button>
@@ -291,12 +291,12 @@ const ManageCategories = () => {
       {/* Categories Table */}
       <div className="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white">
         <div className="border-b border-zinc-100 px-5 py-4">
-          <h2 className="text-base font-bold text-zinc-950">All Categories</h2>
+          <h2 className="text-base font-bold text-[#241b1d]">All Categories</h2>
         </div>
 
         {loading ? (
           <div className="p-12 text-center">
-            <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-zinc-200 border-t-indigo-600" />
+            <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-[#e5d9d5] border-t-[#4A2530]" />
             <p className="mt-2.5 text-xs font-medium text-zinc-500">
               Loading categories...
             </p>
@@ -310,7 +310,7 @@ const ManageCategories = () => {
             <button
               type="button"
               onClick={handleAddCategory}
-              className="mt-3 text-xs font-semibold text-indigo-600 hover:underline"
+              className="mt-3 text-xs font-semibold text-[#4A2530] hover:underline"
             >
               Create your first category
             </button>
@@ -318,7 +318,7 @@ const ManageCategories = () => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] text-left">
-              <thead className="border-b border-zinc-100 bg-zinc-50/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+              <thead className="border-b border-zinc-100 bg-[#faf9f8] text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
                 <tr>
                   <th className="px-5 py-3.5">Category</th>
                   <th className="px-5 py-3.5">Description</th>
@@ -331,7 +331,7 @@ const ManageCategories = () => {
                 {categories.map((category) => (
                   <tr
                     key={category._id}
-                    className="transition hover:bg-zinc-50/80"
+                    className="transition hover:bg-[#faf9f8]"
                   >
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-3">
@@ -342,12 +342,12 @@ const ManageCategories = () => {
                             className="h-10 w-10 shrink-0 rounded-xl border border-zinc-200 object-cover"
                           />
                         ) : (
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-500">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f5efed] text-[#4A2530]">
                             <Folder size={17} />
                           </div>
                         )}
                         <div className="min-w-0">
-                          <p className="font-semibold text-zinc-900">
+                          <p className="font-semibold text-[#241b1d]">
                             {category.name}
                           </p>
                           <p className="font-mono text-[11px] text-zinc-400">
@@ -380,7 +380,7 @@ const ManageCategories = () => {
                         <button
                           type="button"
                           onClick={() => handleEdit(category)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-700 transition hover:border-indigo-200 hover:bg-indigo-50/70 hover:text-indigo-700"
+                          className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-700 transition hover:border-[#c7aab0] hover:bg-[#f5efed] hover:text-[#4A2530]"
                         >
                           <Pencil size={13} />
                           Edit

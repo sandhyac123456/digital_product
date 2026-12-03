@@ -189,7 +189,7 @@ function EditProduct() {
   if (fetching) {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-200 border-t-indigo-600" />
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#e5d9d5] border-t-[#4A2530]" />
         <p className="mt-3 text-sm font-medium text-zinc-500">
           Loading product details...
         </p>
@@ -198,7 +198,7 @@ function EditProduct() {
   }
 
   const inputClass =
-    "h-11 w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-4 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600/15";
+    "h-11 w-full rounded-xl border border-zinc-200 bg-[#faf9f8] px-4 text-sm text-[#241b1d] placeholder-zinc-400 outline-none transition focus:border-[#4A2530] focus:bg-white focus:ring-2 focus:ring-[#4A2530]/10";
   const labelClass =
     "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zinc-700";
 
@@ -209,13 +209,13 @@ function EditProduct() {
         <button
           type="button"
           onClick={() => navigate("/admin/products")}
-          className="mb-3 inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 transition hover:text-zinc-950"
+          className="mb-3 inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 transition hover:text-[#4A2530]"
         >
           <ArrowLeft size={14} />
           Back to Products
         </button>
 
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
+        <h1 className="text-2xl font-bold tracking-tight text-[#241b1d] sm:text-3xl">
           Edit Product
         </h1>
         <p className="mt-1 text-sm text-zinc-500">
@@ -286,7 +286,7 @@ function EditProduct() {
                     value={formData.description}
                     onChange={handleChange}
                     rows={5}
-                    className="w-full resize-y rounded-xl border border-zinc-200 bg-zinc-50/60 p-4 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600/15"
+                    className="w-full resize-y rounded-xl border border-zinc-200 bg-[#faf9f8] p-4 text-sm text-[#241b1d] placeholder-zinc-400 outline-none transition focus:border-[#4A2530] focus:bg-white focus:ring-2 focus:ring-[#4A2530]/10"
                   />
                 </div>
               </div>
@@ -294,7 +294,7 @@ function EditProduct() {
 
             {/* Images */}
             <div className="rounded-2xl border border-zinc-200/90 bg-white p-5 sm:p-6">
-              <h2 className="text-base font-bold text-zinc-950">
+              <h2 className="text-base font-bold text-[#241b1d]">
                 Preview Images
               </h2>
               <p className="mt-0.5 text-xs text-zinc-500">
@@ -313,7 +313,7 @@ function EditProduct() {
                 <button
                   type="button"
                   onClick={handleAddImage}
-                  className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800"
+                  className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#4A2530] px-4 text-sm font-semibold text-white transition hover:bg-[#351923]"
                 >
                   <Plus size={16} />
                   Add
@@ -401,13 +401,13 @@ function EditProduct() {
                       isActive: e.target.checked,
                     }))
                   }
-                  className="h-4 w-4 rounded accent-indigo-600"
+                  className="h-4 w-4 rounded accent-[#4A2530]"
                 />
               </label>
             </div>
 
             <div className="rounded-2xl border border-zinc-200/90 bg-white p-5">
-              <h2 className="mb-4 text-base font-bold text-zinc-950">
+              <h2 className="mb-4 text-base font-bold text-[#241b1d]">
                 Download Limit
               </h2>
 
@@ -429,7 +429,7 @@ function EditProduct() {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#4A2530] px-4 text-sm font-semibold text-white transition hover:bg-[#351923] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
                   <>
@@ -444,7 +444,7 @@ function EditProduct() {
               <button
                 type="button"
                 onClick={() => navigate("/admin/products")}
-                className="h-11 w-full rounded-xl border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50"
+                className="h-11 w-full rounded-xl border border-[#e5d9d5] bg-white px-4 text-sm font-semibold text-zinc-700 transition hover:bg-[#f6f3f1]"
               >
                 Cancel
               </button>

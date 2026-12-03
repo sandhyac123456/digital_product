@@ -122,12 +122,15 @@ const createOrder = asyncHandler(async (req, res) => {
         }
 
         // Validate Seller role and active status
-        if (seller.role !== "seller" || seller.isActive !== true) {
-            return res.status(400).json({
-                success: false,
-                message: `${product.name} seller account is currently unavailable.`
-            });
-        }
+if (
+    !seller.roles?.includes("seller") ||
+    seller.isActive !== true
+) {
+    return res.status(400).json({
+        success: false,
+        message: `${product.name} seller account is currently unavailable.`
+    });
+}
 
         // Check product availability
         if (product.status !== "published" || product.isActive !== true) {

@@ -26,7 +26,7 @@ const getStatusStyle = (status) => {
     pending: "bg-amber-50 text-amber-700",
     failed: "bg-red-50 text-red-700",
     cancelled: "bg-red-50 text-red-700",
-    refunded: "bg-indigo-50 text-indigo-700",
+    refunded: "bg-[#f5efed] text-[#4A2530]",
   };
   return styles[status?.toLowerCase()] || "bg-zinc-100 text-zinc-600";
 };
@@ -113,14 +113,14 @@ const ManageOrders = () => {
   };
 
   const controlClass =
-    "h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 text-sm text-zinc-900 outline-none transition focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600/15";
+    "h-10 w-full rounded-xl border border-zinc-200 bg-[#faf9f8] px-3.5 text-sm text-[#241b1d] outline-none transition focus:border-[#4A2530] focus:bg-white focus:ring-2 focus:ring-[#4A2530]/10";
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-[#241b1d] sm:text-3xl">
             Manage Orders
           </h1>
           <p className="mt-1 text-sm text-zinc-500">
@@ -132,7 +132,7 @@ const ManageOrders = () => {
           type="button"
           onClick={fetchOrders}
           disabled={loading}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#4A2530] px-4 text-sm font-semibold text-white transition hover:bg-[#351923] disabled:opacity-60"
         >
           <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
           {loading ? "Refreshing..." : "Refresh Orders"}
@@ -145,7 +145,7 @@ const ManageOrders = () => {
           <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
             Total Orders
           </p>
-          <p className="mt-2 font-mono text-2xl font-bold text-zinc-950">
+          <p className="mt-2 font-mono text-2xl font-bold text-[#241b1d]">
             {totalOrders}
           </p>
         </div>
@@ -172,7 +172,7 @@ const ManageOrders = () => {
           <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
             Paid Revenue
           </p>
-          <p className="mt-2 font-mono text-xl font-bold text-indigo-600">
+          <p className="mt-2 font-mono text-xl font-bold text-[#4A2530]">
             {formatCurrency(totalRevenue)}
           </p>
         </div>
@@ -247,7 +247,7 @@ const ManageOrders = () => {
         {loading ? (
           <div className="flex min-h-60 items-center justify-center">
             <div className="text-center">
-              <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-zinc-200 border-t-indigo-600" />
+              <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#e5d9d5] border-t-[#4A2530]" />
               <p className="mt-3 text-xs font-medium text-zinc-500">
                 Loading orders...
               </p>
@@ -259,7 +259,7 @@ const ManageOrders = () => {
             <button
               type="button"
               onClick={fetchOrders}
-              className="mt-3 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800"
+              className="mt-3 rounded-xl bg-[#4A2530] px-4 py-2 text-xs font-semibold text-white hover:bg-[#351923]"
             >
               Try Again
             </button>
@@ -267,7 +267,7 @@ const ManageOrders = () => {
         ) : filteredOrders.length === 0 ? (
           <div className="p-12 text-center">
             <Inbox size={28} className="mx-auto text-zinc-300" />
-            <h3 className="mt-2.5 text-sm font-semibold text-zinc-800">
+            <h3 className="mt-2.5 text-sm font-semibold text-[#241b1d]">
               No orders found
             </h3>
             <p className="mt-1 text-xs text-zinc-500">
@@ -277,7 +277,7 @@ const ManageOrders = () => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[920px] text-left">
-              <thead className="border-b border-zinc-100 bg-zinc-50/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+              <thead className="border-b border-zinc-100 bg-[#faf9f8] text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
                 <tr>
                   <th className="px-5 py-3.5">Order ID</th>
                   <th className="px-5 py-3.5">Customer</th>
@@ -294,14 +294,14 @@ const ManageOrders = () => {
                 {filteredOrders.map((order) => (
                   <tr
                     key={order._id}
-                    className="transition hover:bg-zinc-50/80"
+                    className="transition hover:bg-[#faf9f8]"
                   >
-                    <td className="px-5 py-3.5 font-mono text-xs font-bold text-indigo-600">
+                    <td className="px-5 py-3.5 font-mono text-xs font-bold text-[#4A2530]">
                       #{order._id?.slice(-8).toUpperCase()}
                     </td>
 
                     <td className="px-5 py-3.5">
-                      <div className="text-xs font-semibold text-zinc-900">
+                      <div className="text-xs font-semibold text-[#241b1d]">
                         {order.user?.name || "Unknown Customer"}
                       </div>
                       <div className="text-[11px] text-zinc-500">
@@ -320,7 +320,7 @@ const ManageOrders = () => {
                       ) || 0}
                     </td>
 
-                    <td className="px-5 py-3.5 font-mono text-xs font-bold text-zinc-950">
+                    <td className="px-5 py-3.5 font-mono text-xs font-bold text-[#241b1d]">
                       {formatCurrency(
                         order.totalAmount,
                         order.currency || "INR"
@@ -339,7 +339,7 @@ const ManageOrders = () => {
                       <button
                         type="button"
                         onClick={() => handleViewDetails(order._id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 transition hover:border-indigo-200 hover:bg-indigo-50/70 hover:text-indigo-700"
+                        className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 transition hover:border-[#c7aab0] hover:bg-[#f5efed] hover:text-[#4A2530]"
                       >
                         Details
                         <ArrowUpRight size={13} />

@@ -1,7 +1,13 @@
+
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import useAuthStore from "../../stores/authStore";
 
-function ProtectedRoute({ adminOnly = false }) {
+function ProtectedRoute({
+  adminOnly = false,
+  sellerOnly = false,
+  customerOnly = false,
+  sellerOrCustomer = false,
+}) {
   const isAuthenticated = useAuthStore(
     (state) => state.isAuthenticated
   );
@@ -18,8 +24,11 @@ function ProtectedRoute({ adminOnly = false }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p className="text-gray-600">Checking authentication...</p>
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#faf9f8]">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#e5d9d5] border-t-[#4A2530]" />
+        <p className="text-sm font-medium text-zinc-500">
+          Checking authentication...
+        </p>
       </div>
     );
   }
@@ -34,8 +43,25 @@ function ProtectedRoute({ adminOnly = false }) {
     );
   }
 
-  // Admin protection
-  if (adminOnly && user?.role !== "admin") {
+  const roles = user?.roles || [];
+
+  if (adminOnly && !roles.includes("admin")) {
+    return <Navigate to="/" replace />;
+  }
+
+  if (sellerOnly && !roles.includes("seller")) {
+    return <Navigate to="/" replace />;
+  }
+
+  if (customerOnly && !roles.includes("customer")) {
+    return <Navigate to="/" replace />;
+  }
+
+  if (
+    sellerOrCustomer &&
+    !roles.includes("seller") &&
+    !roles.includes("customer")
+  ) {
     return <Navigate to="/" replace />;
   }
 
