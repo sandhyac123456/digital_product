@@ -1,19 +1,30 @@
+
 import { useEffect, useState } from "react";
-import { Pencil, Loader2, LogOut } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import {
+  Pencil,
+  Loader2,
+  ArrowLeft,
+  LogOut,
+} from "lucide-react";
+import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import useAuthStore from "../../stores/authStore";
 
 function MyAccount() {
+  const navigate = useNavigate();
+  const { slug } = useParams();
+
   const user = useAuthStore((state) => state.user);
   const updateProfile = useAuthStore((state) => state.updateProfile);
   const logout = useAuthStore((state) => state.logout);
-  const navigate = useNavigate();
 
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [saving, setSaving] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const homePath = slug ? `/store/${slug}` : "/";
 
   useEffect(() => {
     setName(user?.name || "");
@@ -21,9 +32,19 @@ function MyAccount() {
   }, [user]);
 
   const handleLogout = async () => {
-  await logout();
-  navigate("/");
-};
+    try {
+      setLoggingOut(true);
+
+      await logout();
+
+      navigate(homePath, { replace: true });
+    } catch (error) {
+      console.error("Logout error:", error);
+      toast.error("Failed to logout. Please try again.");
+    } finally {
+      setLoggingOut(false);
+    }
+  };
 
   const handleEdit = () => {
     setName(user?.name || "");
@@ -76,17 +97,50 @@ function MyAccount() {
 
   const userEmail = user?.email || "No email available";
 
+  const accountRoles = (user?.roles || [])
+    .map((role) => role.charAt(0).toUpperCase() + role.slice(1))
+    .join(", ") || "Customer";
+
   return (
     <div className="flex min-h-full flex-col bg-[#faf9f8]">
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+
+        {/* Navigation Actions */}
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => navigate(homePath)}
+            className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100"
+          >
+            <ArrowLeft size={16} />
+            Back to Home
+          </button>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={loggingOut}
+            className="inline-flex items-center gap-2 rounded-lg bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-100 disabled:opacity-60"
+          >
+            {loggingOut ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : (
+              <LogOut size={16} />
+            )}
+            {loggingOut ? "Logging out..." : "Logout"}
+          </button>
+        </div>
+
         {/* Header */}
         <div className="mb-5">
           <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8b626b]">
             Account
           </span>
+
           <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#241b1d] sm:text-3xl">
             My Account
           </h1>
+
           <p className="mt-1 text-sm text-zinc-500">
             Manage your profile details.
           </p>
@@ -105,17 +159,20 @@ function MyAccount() {
                   <h2 className="text-base font-bold text-[#241b1d] sm:text-lg">
                     {userName}
                   </h2>
+
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                     Active
                   </span>
                 </div>
-                <p className="mt-0.5 text-sm text-zinc-500">{userEmail}</p>
+
+                <p className="mt-0.5 text-sm text-zinc-500">
+                  {userEmail}
+                </p>
               </div>
             </div>
 
             {!isEditing && (
-              <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleEdit}
@@ -124,25 +181,17 @@ function MyAccount() {
                 <Pencil size={14} />
                 Edit Profile
               </button>
-
-               <button
-      type="button"
-      onClick={handleLogout}
-      className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-100"
-    >
-      <LogOut size={14} />
-      Logout
-    </button>
-  </div>
             )}
           </div>
 
+          {/* Edit Profile */}
           {isEditing ? (
             <form onSubmit={handleSave} className="space-y-4">
               <div>
                 <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zinc-700">
                   Full Name
                 </label>
+
                 <input
                   type="text"
                   value={name}
@@ -157,12 +206,14 @@ function MyAccount() {
                 <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zinc-700">
                   Email Address
                 </label>
+
                 <input
                   type="email"
                   value={userEmail}
                   readOnly
                   className="h-11 w-full rounded-xl border border-zinc-200 bg-zinc-100 px-4 text-sm text-zinc-500 outline-none"
                 />
+
                 <p className="mt-1 text-xs text-zinc-400">
                   Email address cannot be modified.
                 </p>
@@ -172,6 +223,7 @@ function MyAccount() {
                 <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zinc-700">
                   Phone Number
                 </label>
+
                 <input
                   type="tel"
                   value={phone}
@@ -188,7 +240,9 @@ function MyAccount() {
                   disabled={saving}
                   className="inline-flex items-center gap-2 rounded-xl bg-[#4A2530] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#351923] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {saving && <Loader2 size={15} className="animate-spin" />}
+                  {saving && (
+                    <Loader2 size={15} className="animate-spin" />
+                  )}
                   {saving ? "Saving..." : "Save Changes"}
                 </button>
 
@@ -203,25 +257,20 @@ function MyAccount() {
               </div>
             </form>
           ) : (
+            /* Profile Details */
             <div className="flex flex-1 flex-col">
-
-              {/* Section Heading */}
               <div className="mb-4 flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-bold text-[#241b1d]">
                     Personal Information
                   </h3>
+
                   <p className="mt-0.5 text-xs text-zinc-500">
                     Your personal account details
                   </p>
                 </div>
-
-                {/* <div className="rounded-xl bg-[#f5efed] p-2.5 text-[#4A2530]"> */}
-                  {/* <Pencil size={16} /> */}
-                {/* </div> */}
               </div>
 
-              {/* Information Rows */}
               <div className="overflow-hidden rounded-xl border border-zinc-200/90 bg-white">
 
                 {/* Full Name */}
@@ -230,11 +279,15 @@ function MyAccount() {
                     <p className="text-xs font-medium text-zinc-500">
                       Full Name
                     </p>
+
                     <p className="mt-1 text-sm font-semibold text-[#241b1d]">
                       {userName}
                     </p>
                   </div>
-                  <span className="text-xs text-zinc-400">Personal</span>
+
+                  <span className="text-xs text-zinc-400">
+                    Personal
+                  </span>
                 </div>
 
                 <div className="border-t border-zinc-100"></div>
@@ -245,10 +298,12 @@ function MyAccount() {
                     <p className="text-xs font-medium text-zinc-500">
                       Email Address
                     </p>
+
                     <p className="mt-1 break-all text-sm font-semibold text-[#241b1d]">
                       {userEmail}
                     </p>
                   </div>
+
                   <span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
                     Verified
                   </span>
@@ -262,11 +317,15 @@ function MyAccount() {
                     <p className="text-xs font-medium text-zinc-500">
                       Phone Number
                     </p>
+
                     <p className="mt-1 text-sm font-semibold text-[#241b1d]">
                       {user?.phone || "Not added"}
                     </p>
                   </div>
-                  <span className="text-xs text-zinc-400">Contact</span>
+
+                  <span className="text-xs text-zinc-400">
+                    Contact
+                  </span>
                 </div>
 
                 <div className="border-t border-zinc-100"></div>
@@ -277,15 +336,16 @@ function MyAccount() {
                     <p className="text-xs font-medium text-zinc-500">
                       Account Role
                     </p>
+
                     <p className="mt-1 text-sm font-semibold capitalize text-[#241b1d]">
-                      {user?.role || "Customer"}
+                      {accountRoles}
                     </p>
                   </div>
+
                   <span className="rounded-full bg-[#f5efed] px-3 py-1 text-xs font-semibold capitalize text-[#4A2530]">
-                    {user?.role || "Customer"}
+                    {accountRoles}
                   </span>
                 </div>
-
               </div>
 
               {/* Account Status */}
@@ -298,15 +358,14 @@ function MyAccount() {
                   <p className="text-sm font-semibold text-emerald-800">
                     Your account is active
                   </p>
+
                   <p className="mt-0.5 text-xs text-emerald-700">
                     Your account is ready to use.
                   </p>
                 </div>
               </div>
-
             </div>
           )}
-
         </div>
       </div>
     </div>

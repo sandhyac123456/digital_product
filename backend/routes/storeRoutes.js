@@ -1,7 +1,12 @@
+
 const express = require("express");
 const router = express.Router();
 
-const {adminOnly} = require("../middleware/adminMiddleware")
+const {
+    adminOnly,
+    sellerOnly
+} = require("../middleware/adminMiddleware");
+
 const { protect } = require("../middleware/authMiddleware");
 const upload = require("../middleware/uploadMiddleware");
 
@@ -16,19 +21,18 @@ const {
     getPublicStore
 } = require("../controllers/storeController");
 
-// Create Store
+// Customer can create store after login
 router.post("/", protect, createStore);
 
-// Get My Store
+// Seller-only store management
 router.get("/my-store", protect, getMyStore);
 
-// Update My Store
-router.put("/my-store", protect, updateMyStore);
+router.put("/my-store", protect, sellerOnly, updateMyStore);
 
-// Update Store Images
 router.put(
     "/my-store/images",
     protect,
+    sellerOnly,
     upload.fields([
         { name: "logo", maxCount: 1 },
         { name: "banner", maxCount: 1 }
@@ -36,14 +40,29 @@ router.put(
     updateStoreImages
 );
 
-// Admin Store Routes
+// Admin-only store management
+router.get(
+    "/admin/pending",
+    protect,
+    adminOnly,
+    getPendingStores
+);
 
-router.get("/admin/pending", protect, adminOnly, getPendingStores);
+router.patch(
+    "/admin/:id/approve",
+    protect,
+    adminOnly,
+    approveStore
+);
 
-router.patch("/admin/:id/approve", protect, adminOnly, approveStore);
+router.patch(
+    "/admin/:id/reject",
+    protect,
+    adminOnly,
+    rejectStore
+);
 
-router.patch("/admin/:id/reject", protect, adminOnly, rejectStore);
-
+// Public store
 router.get("/:slug", getPublicStore);
 
 module.exports = router;

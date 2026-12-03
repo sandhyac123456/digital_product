@@ -1,6 +1,8 @@
 const Store = require("../models/Store");
 const asyncHandler = require("../utils/asyncHandler");
 const uploadImage = require("../utils/uploadImage");
+const Product = require("../models/Product");
+const User = require("../models/User");
 
 const generateSlug = (name) => {
     return name
@@ -11,6 +13,7 @@ const generateSlug = (name) => {
 };
 
 // CREATE STORE
+
 const createStore = asyncHandler(async (req, res) => {
     const { storeName, description, contactEmail, contactPhone } = req.body;
 
@@ -31,7 +34,9 @@ const createStore = asyncHandler(async (req, res) => {
     }
 
     // 3. Check whether user already owns a store
-    const existingStore = await Store.findOne({ owner: req.user._id });
+    const existingStore = await Store.findOne({
+        owner: req.user._id
+    });
 
     if (existingStore) {
         return res.status(409).json({
@@ -65,17 +70,41 @@ const createStore = asyncHandler(async (req, res) => {
         isActive: true,
     });
 
-    // 7. Response
+    // 7. Add seller role without removing customer role
+    const updatedUser = await User.findByIdAndUpdate(
+        req.user._id,
+        {
+            $addToSet: {
+                roles: "seller"
+            }
+        },
+        {
+            new: true,
+            runValidators: true
+        }
+    );
+
+    // 8. Send response
     res.status(201).json({
         success: true,
         message: "Store created successfully. Waiting for admin approval.",
         store,
+        user: {
+            id: updatedUser._id,
+            name: updatedUser.name,
+            email: updatedUser.email,
+            roles: updatedUser.roles
+        }
     });
 });
 
+
 // GET MY STORE
+
 const getMyStore = asyncHandler(async (req, res) => {
-    const store = await Store.findOne({ owner: req.user._id });
+    const store = await Store.findOne({
+        owner: req.user._id,
+    });
 
     if (!store) {
         return res.status(404).json({
@@ -84,89 +113,89 @@ const getMyStore = asyncHandler(async (req, res) => {
         });
     }
 
+    const products = await Product.find({
+        store: store._id,
+        status: "published",
+        isActive: true,
+    })
+        .populate("category", "name slug")
+        .select("name slug description price images category createdAt")
+        .sort({ createdAt: -1 });
+
     res.status(200).json({
         success: true,
         store,
+        products,
+        count: products.length,
     });
 });
+
 
 // UPDATE MY STORE
 const updateMyStore = asyncHandler(async (req, res) => {
-    const { storeName, description, contactEmail, contactPhone } = req.body;
+    const {
+        storeName,
+        description,
+        contactEmail,
+        contactPhone
+    } = req.body;
 
-    // 1. Find store owned by logged-in user
-    const store = await Store.findOne({ owner: req.user._id });
+    const store = await Store.findOne({
+        owner: req.user._id
+    });
 
     if (!store) {
         return res.status(404).json({
             success: false,
-            message: "Store not found",
+            message: "Store not found"
         });
     }
 
-    // 2. Validate store name
-    if (storeName !== undefined) {
-        if (typeof storeName !== "string" || !storeName.trim()) {
-            return res.status(400).json({
-                success: false,
-                message: "Store name cannot be empty",
-            });
-        }
-
-        if (storeName.trim().length < 3) {
-            return res.status(400).json({
-                success: false,
-                message: "Store name must be at least 3 characters long",
-            });
-        }
-
+    // Update store name and generate slug
+    if (storeName) {
         store.storeName = storeName.trim();
+
+        let baseSlug = storeName
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "");
+
+        let slug = baseSlug;
+        let count = 1;
+
+        // Ensure slug is unique
+        while (
+            await Store.findOne({
+                slug,
+                _id: { $ne: store._id }
+            })
+        ) {
+            count++;
+            slug = `${baseSlug}-${count}`;
+        }
+
+        store.slug = slug;
     }
 
-    // 3. Update description
     if (description !== undefined) {
-        if (typeof description !== "string") {
-            return res.status(400).json({
-                success: false,
-                message: "Description must be a string",
-            });
-        }
-
-        store.description = description.trim();
+        store.description = description;
     }
 
-    // 4. Update contact email
     if (contactEmail !== undefined) {
-        if (typeof contactEmail !== "string") {
-            return res.status(400).json({
-                success: false,
-                message: "Contact email must be a string",
-            });
-        }
-
-        store.contactEmail = contactEmail.trim().toLowerCase();
+        store.contactEmail = contactEmail;
     }
 
-    // 5. Update contact phone
     if (contactPhone !== undefined) {
-        if (typeof contactPhone !== "string") {
-            return res.status(400).json({
-                success: false,
-                message: "Contact phone must be a string",
-            });
-        }
-
-        store.contactPhone = contactPhone.trim();
+        store.contactPhone = contactPhone;
     }
 
-    // 6. Save updated store
     await store.save();
 
-    // 7. Response
     res.status(200).json({
         success: true,
         message: "Store updated successfully",
-        store,
+        store
     });
 });
 
@@ -297,12 +326,11 @@ const rejectStore = asyncHandler(async (req, res) => {
         store,
     });
 });
-
 // ================= PUBLIC STORE =================
-
 const getPublicStore = asyncHandler(async (req, res) => {
     const { slug } = req.params;
 
+    // 1. Find active store by slug
     const store = await Store.findOne({
         slug,
         status: "active",
@@ -318,9 +346,24 @@ const getPublicStore = asyncHandler(async (req, res) => {
         });
     }
 
+    // 2. Fetch only this store's published products
+    const products = await Product.find({
+        store: store._id,
+        status: "published",
+        isActive: true,
+    })
+        .populate("category", "name slug")
+        .select(
+            "name slug description price images category createdAt"
+        )
+        .sort({ createdAt: -1 });
+
+    // 3. Send store and products
     res.status(200).json({
         success: true,
         store,
+        products,
+        count: products.length,
     });
 });
 

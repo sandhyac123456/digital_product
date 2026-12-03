@@ -1,3 +1,4 @@
+
 const { OAuth2Client } = require("google-auth-library");
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
@@ -5,10 +6,7 @@ const asyncHandler = require("../utils/asyncHandler");
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
-// ==========================================
 // COOKIE CONFIGURATION
-// ==========================================
-
 const cookieOptions = {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -16,10 +14,7 @@ const cookieOptions = {
     maxAge: 7 * 24 * 60 * 60 * 1000
 };
 
-// ==========================================
 // GENERATE JWT
-// ==========================================
-
 const generateToken = (userId) => {
     return jwt.sign(
         { id: userId },
@@ -30,10 +25,7 @@ const generateToken = (userId) => {
     );
 };
 
-// ==========================================
 // GOOGLE LOGIN
-// ==========================================
-
 const googleLogin = asyncHandler(async (req, res) => {
     const { token } = req.body;
 
@@ -67,12 +59,12 @@ const googleLogin = asyncHandler(async (req, res) => {
         });
     }
 
-    const normalizedEmail = email.toLowerCase();
+    const normalizedEmail = email.trim().toLowerCase();
 
-    // 3. Find user by Google ID first
+    // 3. Find user by Google ID
     let user = await User.findOne({ googleId });
 
-    // 4. If not found, check email
+    // 4. Find by email if Google ID not found
     if (!user) {
         user = await User.findOne({
             email: normalizedEmail
@@ -86,7 +78,7 @@ const googleLogin = asyncHandler(async (req, res) => {
             email: normalizedEmail,
             googleId,
             isEmailVerified: true,
-            role: "customer"
+            roles: ["customer"]
         });
     } else {
         // 6. Link Google account with existing account
@@ -102,6 +94,7 @@ const googleLogin = asyncHandler(async (req, res) => {
         }
 
         user.isEmailVerified = true;
+
         await user.save();
     }
 
@@ -127,7 +120,7 @@ const googleLogin = asyncHandler(async (req, res) => {
             id: user._id,
             name: user.name,
             email: user.email,
-            role: user.role
+            roles: user.roles
         }
     });
 });
